@@ -48,3 +48,7 @@ updates:
     open-pull-requests-limit: 5
     labels:
       - dependencies
+    groups:
+      codeql:
+        patterns:
+          - "github/codeql-action/*"

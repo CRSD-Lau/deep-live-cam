@@ -6,6 +6,10 @@ and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Maintenance
+
+- Update CodeQL `init` and `analyze` together and group future Dependabot updates for both steps.
+
 ## [2.2.5] - 2026-10-25
 
 Security release candidate; installer and runtime validation are pending.
