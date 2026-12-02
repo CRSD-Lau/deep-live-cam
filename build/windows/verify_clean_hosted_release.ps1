@@ -45,6 +45,19 @@ function Assert-True([bool]$Condition, [string]$Message) {
     if (-not $Condition) { throw $Message }
 }
 
+function Get-RegisteredUninstaller {
+    $registration = Get-ItemProperty -LiteralPath $uninstallKey
+    Assert-True ($registration.UninstallString -match '^"([^"]+)"(?:\s|$)') 'Windows did not register a quoted uninstaller path.'
+    $path = [IO.Path]::GetFullPath($Matches[1])
+    $directory = [IO.Path]::GetDirectoryName($path)
+    $expectedDirectory = [IO.Path]::GetFullPath($installDir).TrimEnd('\')
+    Assert-True ($directory -eq $expectedDirectory) 'Registered uninstaller is outside the expected install directory.'
+    Assert-True ([IO.Path]::GetFileName($path) -match '^unins[0-9]+\.exe$') 'Registered uninstaller has an unexpected executable name.'
+    Assert-True (Test-Path -LiteralPath $path -PathType Leaf) 'Registered uninstaller is missing.'
+    Write-Host "Windows registered uninstaller: $([IO.Path]::GetFileName($path))."
+    return $path
+}
+
 function Invoke-LoggedProcess([string]$FilePath, [string[]]$Arguments, [string]$Label, [int[]]$AcceptedExitCodes = @(0), [int]$TimeoutSeconds = 900) {
     $stdout = Join-Path $OutputDir "$Label.stdout.log"
     $stderr = Join-Path $OutputDir "$Label.stderr.log"
@@ -115,7 +128,6 @@ try {
     $receipt.checks.sanitized_path = 'PASS'
 
     $cli = Join-Path $installDir 'DeepLiveCamStudioCLI.exe'
-    $uninstaller = Join-Path $installDir 'unins000.exe'
 
     $receipt.checks.clean_install_225 = Invoke-LoggedProcess $CandidateInstaller @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/NOICONS') 'clean-install-225'
     Assert-True (Test-Path -LiteralPath $cli) '2.2.5 clean install has no CLI executable.'
@@ -125,7 +137,7 @@ try {
     $receipt.checks.clean_version_225 = Invoke-LoggedProcess $cli @('--version') 'clean-version-225'
     Assert-True ((Get-Content -LiteralPath (Join-Path $OutputDir 'clean-version-225.stdout.log') -Raw) -match '2\.2\.5') 'Clean 2.2.5 CLI returned the wrong version.'
     $freshCliHash = (Get-FileHash -LiteralPath $cli -Algorithm SHA256).Hash
-    Assert-True (Test-Path -LiteralPath $uninstaller) 'Clean 2.2.5 install has no uninstaller.'
+    $uninstaller = Get-RegisteredUninstaller
     $receipt.checks.clean_uninstall_225 = Invoke-LoggedProcess $uninstaller @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') 'clean-uninstall-225'
     Assert-True (-not (Test-Path -LiteralPath $cli)) 'Clean uninstall left the CLI executable.'
     Assert-True (-not (Test-Path -LiteralPath $uninstallKey)) 'Clean uninstall left the HKCU registration.'
@@ -172,8 +184,7 @@ try {
     Assert-True (@(Get-ChildItem -LiteralPath $installDir -Recurse -File | Where-Object { $_.Extension -in @('.onnx', '.pth', '.safetensors') }).Count -eq 0) 'Installer payload contains model/checkpoint files.'
     $receipt.checks.model_payload_exclusion = 'PASS'
 
-    $uninstaller = Join-Path $installDir 'unins000.exe'
-    Assert-True (Test-Path -LiteralPath $uninstaller) 'Uninstaller is missing.'
+    $uninstaller = Get-RegisteredUninstaller
     $receipt.checks.uninstall_225 = Invoke-LoggedProcess $uninstaller @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') 'uninstall-225'
     Assert-True (-not (Test-Path -LiteralPath $cli)) 'Uninstall left the application executable.'
     Assert-True (-not (Test-Path -LiteralPath $uninstallKey)) 'Uninstall left the HKCU registration.'
