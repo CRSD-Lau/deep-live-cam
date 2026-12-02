@@ -6,6 +6,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$PreviousInstaller,
     [Parameter(Mandatory = $true)][string]$CandidateInstaller,
+    [Parameter(Mandatory = $true)][ValidatePattern('^[a-fA-F0-9]{64}$')][string]$CandidateHash,
     [Parameter(Mandatory = $true)][string]$OutputDir
 )
 
@@ -14,9 +15,9 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows') {
     throw 'This installer gate runs only on a disposable GitHub Actions Windows runner.'
 }
 
-$previousHash = 'D91080BEF32A6BB731830599BFDA90EECA4844D20AF6D34E67957C0BDA2B48BF'
-$candidateHash = 'CB791D82188DB06E70DFC0A0229D2005AE43636A7D0CFCCCFAEAC802580702DF'
-$candidateSource = '2d60d2e615a4eb09d48a9ddbad2572400d1cdd1d'
+$previousHash = 'CB791D82188DB06E70DFC0A0229D2005AE43636A7D0CFCCCFAEAC802580702DF'
+
+$candidateSource = '92d8b385946672c2ba5ab1fb89e953f884f0a324'
 $installDir = Join-Path $env:LOCALAPPDATA 'Programs\DeepLiveCamStudio'
 $userDataDir = Join-Path $env:LOCALAPPDATA 'DeepLiveCamStudio'
 $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{7B7D33BB-6B98-48D2-A8D5-31D6D6E53A08}_is1'
@@ -27,6 +28,7 @@ $receipt = [ordered]@{
     author = 'Neil Mitchell'
     creator = 'Neil Mitchell'
     last_modified_by = 'Neil Mitchell'
+    modifier = 'Neil Mitchell'
     checked_utc = [DateTime]::UtcNow.ToString('o')
     runner = $env:RUNNER_NAME
     operating_system = (Get-CimInstance Win32_OperatingSystem).Caption
@@ -95,8 +97,9 @@ try {
     $newActual = (Get-FileHash -LiteralPath $CandidateInstaller -Algorithm SHA256).Hash
     $receipt.previous_installer = [ordered]@{ name = (Split-Path -Leaf $PreviousInstaller); bytes = (Get-Item -LiteralPath $PreviousInstaller).Length; sha256 = $oldActual }
     $receipt.candidate_installer = [ordered]@{ name = (Split-Path -Leaf $CandidateInstaller); bytes = (Get-Item -LiteralPath $CandidateInstaller).Length; sha256 = $newActual }
-    Assert-True ($oldActual -eq $previousHash) 'Published 2.2.4 installer SHA-256 mismatch.'
+    Assert-True ($oldActual -eq $previousHash) 'Published 2.2.5 installer SHA-256 mismatch.'
     Assert-True ($newActual -eq $candidateHash) 'Exact 2.2.5 candidate installer SHA-256 mismatch.'
+    Assert-True ($oldActual -ne $newActual) 'Published and candidate installers have identical bytes.'
     $receipt.checks.exact_downloaded_bytes = 'PASS'
 
     # The hosted image may contain development tools. The application process
@@ -121,21 +124,22 @@ try {
     Assert-True ((Get-ItemProperty -LiteralPath $uninstallKey).DisplayVersion -eq '2.2.5') 'Clean 2.2.5 install registered the wrong version.'
     $receipt.checks.clean_version_225 = Invoke-LoggedProcess $cli @('--version') 'clean-version-225'
     Assert-True ((Get-Content -LiteralPath (Join-Path $OutputDir 'clean-version-225.stdout.log') -Raw) -match '2\.2\.5') 'Clean 2.2.5 CLI returned the wrong version.'
+    $freshCliHash = (Get-FileHash -LiteralPath $cli -Algorithm SHA256).Hash
     Assert-True (Test-Path -LiteralPath $uninstaller) 'Clean 2.2.5 install has no uninstaller.'
     $receipt.checks.clean_uninstall_225 = Invoke-LoggedProcess $uninstaller @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') 'clean-uninstall-225'
     Assert-True (-not (Test-Path -LiteralPath $cli)) 'Clean uninstall left the CLI executable.'
     Assert-True (-not (Test-Path -LiteralPath $uninstallKey)) 'Clean uninstall left the HKCU registration.'
     Assert-True (-not (Test-Path -LiteralPath $userDataDir)) 'Clean version check unexpectedly created user data.'
 
-    $receipt.checks.install_224 = Invoke-LoggedProcess $PreviousInstaller @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/NOICONS') 'install-224'
-    Assert-True (Test-Path -LiteralPath $cli) '2.2.4 clean install has no CLI executable.'
-    Assert-True (Test-Path -LiteralPath $uninstallKey) '2.2.4 install has no HKCU uninstall registration.'
-    Assert-True (-not (Test-Path -LiteralPath $machineUninstallKey)) '2.2.4 installer unexpectedly registered machine-wide.'
+    $receipt.checks.install_published_225 = Invoke-LoggedProcess $PreviousInstaller @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/NOICONS') 'install-published'
+    Assert-True (Test-Path -LiteralPath $cli) 'published 2.2.5 clean install has no CLI executable.'
+    Assert-True (Test-Path -LiteralPath $uninstallKey) 'published 2.2.5 install has no HKCU uninstall registration.'
+    Assert-True (-not (Test-Path -LiteralPath $machineUninstallKey)) 'published 2.2.5 installer unexpectedly registered machine-wide.'
     $oldRegistration = Get-ItemProperty -LiteralPath $uninstallKey
-    Assert-True ($oldRegistration.DisplayVersion -eq '2.2.4') '2.2.4 registered the wrong version.'
-    Assert-True ([IO.Path]::GetFullPath($oldRegistration.InstallLocation).TrimEnd('\') -eq [IO.Path]::GetFullPath($installDir).TrimEnd('\')) '2.2.4 registered an unexpected install path.'
-    $receipt.checks.version_224 = Invoke-LoggedProcess $cli @('--version') 'version-224'
-    Assert-True ((Get-Content -LiteralPath (Join-Path $OutputDir 'version-224.stdout.log') -Raw) -match '2\.2\.4') 'Installed 2.2.4 CLI returned the wrong version.'
+    Assert-True ($oldRegistration.DisplayVersion -eq '2.2.5') 'published 2.2.5 registered the wrong version.'
+    Assert-True ([IO.Path]::GetFullPath($oldRegistration.InstallLocation).TrimEnd('\') -eq [IO.Path]::GetFullPath($installDir).TrimEnd('\')) 'published 2.2.5 registered an unexpected install path.'
+    $receipt.checks.version_published_225 = Invoke-LoggedProcess $cli @('--version') 'version-published'
+    Assert-True ((Get-Content -LiteralPath (Join-Path $OutputDir 'version-published.stdout.log') -Raw) -match '2\.2\.5') 'Installed published 2.2.5 CLI returned the wrong version.'
 
     New-Item -ItemType Directory -Path (Join-Path $userDataDir 'models') -Force | Out-Null
     $modelSentinel = Join-Path $userDataDir 'models\validation-preserve.txt'
@@ -147,6 +151,8 @@ try {
 
     $receipt.checks.upgrade_225 = Invoke-LoggedProcess $CandidateInstaller @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/NOICONS') 'upgrade-225'
     Assert-True (Test-Path -LiteralPath $cli) '2.2.5 upgrade has no CLI executable.'
+    Assert-True ((Get-FileHash -LiteralPath $cli -Algorithm SHA256).Hash -eq $freshCliHash) 'Upgrade CLI differs from the fresh patched candidate install.'
+    $receipt.checks.upgraded_cli_matches_fresh_candidate = 'PASS'
     $registration = Get-ItemProperty -LiteralPath $uninstallKey
     Assert-True ($registration.DisplayVersion -eq '2.2.5') '2.2.5 registered the wrong version.'
     Assert-True ([IO.Path]::GetFullPath($registration.InstallLocation).TrimEnd('\') -eq [IO.Path]::GetFullPath($installDir).TrimEnd('\')) '2.2.5 registered an unexpected install path.'

@@ -15,30 +15,33 @@ jobs:
       - name: Check out validation script
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Download the original 2.2.5 candidate installer from its build run
+      - name: Download the patched Windows candidate from its immutable build run
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: FAILED-DIAGNOSTIC-DeepLiveCamStudio-2.2.5-40251832647-1
-          run-id: 40251832647
+          name: DeepLiveCamStudio-2.2.5-x64-setup
+          run-id: 46934140797
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/dlc-candidate
 
-      - name: Download the published 2.2.4 installer
+      - name: Download the published 2.2.5 installer
         shell: pwsh
         run: |
-          $url = 'https://github.com/CRSD-Lau/deep-live-cam/releases/download/v2.2.4/DeepLiveCamStudio-2.2.4-x64-setup.exe'
-          $output = Join-Path $env:RUNNER_TEMP 'DeepLiveCamStudio-2.2.4-x64-setup.exe'
+          $url = 'https://github.com/CRSD-Lau/deep-live-cam/releases/download/v2.2.5/DeepLiveCamStudio-2.2.5-x64-setup.exe'
+          $output = Join-Path $env:RUNNER_TEMP 'DeepLiveCamStudio-2.2.5-x64-setup.exe'
           & curl.exe --fail --location --retry 3 --silent --show-error --output $output $url
-          if ($LASTEXITCODE -ne 0) { throw "Published 2.2.4 download failed with exit code $LASTEXITCODE." }
+          if ($LASTEXITCODE -ne 0) { throw "Published 2.2.5 download failed with exit code $LASTEXITCODE." }
 
       - name: Verify the exact downloads and exercise clean installation and upgrade
         shell: pwsh
         run: |
           $candidateFiles = @(Get-ChildItem -LiteralPath (Join-Path $env:RUNNER_TEMP 'dlc-candidate') -Recurse -File -Filter 'DeepLiveCamStudio-2.2.5-x64-setup.exe')
-          if ($candidateFiles.Count -ne 1) { throw "Expected exactly one original 2.2.5 installer, found $($candidateFiles.Count)." }
-          $previous = Join-Path $env:RUNNER_TEMP 'DeepLiveCamStudio-2.2.4-x64-setup.exe'
+          if ($candidateFiles.Count -ne 1) { throw "Expected exactly one patched 2.2.5 installer, found $($candidateFiles.Count)." }
+          $previous = Join-Path $env:RUNNER_TEMP 'DeepLiveCamStudio-2.2.5-x64-setup.exe'
+          $candidateSidecar = $candidateFiles[0].FullName + '.sha256'
+          $candidateHash = [regex]::Match((Get-Content -LiteralPath $candidateSidecar -Raw), '(?im)^\s*([a-f0-9]{64})\b').Groups[1].Value
+          if ($candidateHash.Length -ne 64) { throw "Candidate checksum is missing or malformed." }
           $output = Join-Path $env:RUNNER_TEMP 'dlc-clean-validation'
-          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'build\windows\verify_clean_hosted_release.ps1' -PreviousInstaller $previous -CandidateInstaller $candidateFiles[0].FullName -OutputDir $output
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'build\windows\verify_clean_hosted_release.ps1' -PreviousInstaller $previous -CandidateInstaller $candidateFiles[0].FullName -CandidateHash $candidateHash -OutputDir $output
           if ($LASTEXITCODE -ne 0) { throw "Clean installer validation failed with exit code $LASTEXITCODE." }
 
       - name: Retain the validation receipt and process logs
