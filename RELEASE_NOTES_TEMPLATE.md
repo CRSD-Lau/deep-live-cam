@@ -2,10 +2,11 @@
 author: Neil Mitchell
 creator: Neil Mitchell
 last_modified_by: Neil Mitchell
-date: 2026-10-25
+modifier: Neil Mitchell
+date: 2026-12-02
 ---
 
-# Deep Live Cam Studio 2.2.5 Windows Release Candidate
+# Deep Live Cam Studio 2.2.6 Windows Release Candidate
 
 Status: PENDING
 
@@ -14,8 +15,8 @@ checks are evidence for the exact candidate; manual publication gates remain ope
 
 ## Downloads
 
-- NVIDIA/CUDA installer: `DeepLiveCamStudio-2.2.5-x64-setup.exe`
-- Installer SHA-256: listed in the uploaded `RELEASE_ASSETS.md` and `DeepLiveCamStudio-2.2.5-x64-setup.exe.sha256`
+- NVIDIA/CUDA installer: `DeepLiveCamStudio-2.2.6-x64-setup.exe`
+- Installer SHA-256: listed in the uploaded `RELEASE_ASSETS.md` and `DeepLiveCamStudio-2.2.6-x64-setup.exe.sha256`
 - AMD/Intel DirectML portable ZIP: {{DIRECTML_PORTABLE_NAME}}
 - DirectML portable SHA-256: {{DIRECTML_PORTABLE_SHA256}}
 - Corresponding source archive: listed in the uploaded `RELEASE_ASSETS.md`
@@ -29,7 +30,7 @@ upgrade. Do not overlay one runtime profile onto another.
 ## Security changes
 
 - Pillow 13.0.0 fixes the image-decoder advisories affecting 12.3.0.
-- Setuptools 84.1.0 fixes its Windows namespace-installation path escape.
+- Setuptools 84.2.1 fixes its Windows namespace-installation path escape.
 - Certifi 2026.10.23 updates the trust store; filelock 4.2.4 fixes locking issues.
 - Pip and its vendored runtime code are excluded from both executable archives.
 - Full dependency licence texts and current-profile inventories are included.
@@ -40,7 +41,7 @@ Deep-Live-Cam is licensed under AGPL-3.0. The exact corresponding source archive
 commit and hashes are listed above. Original project attribution is preserved.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File build\windows\package_source.ps1 -AppVersion 2.2.5 -GitRef HEAD
+powershell -ExecutionPolicy Bypass -File build\windows\package_source.ps1 -AppVersion 2.2.6 -GitRef HEAD
 ```
 
 The installer intentionally does not include model/checkpoint files. Models

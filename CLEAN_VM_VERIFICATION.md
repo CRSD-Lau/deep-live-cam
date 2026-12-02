@@ -2,20 +2,21 @@
 author: Neil Mitchell
 creator: Neil Mitchell
 last_modified_by: Neil Mitchell
-date: 2026-10-25
+modifier: Neil Mitchell
+date: 2026-12-02
 ---
 
 # Clean Windows Verification
 
 Status: PENDING
 
-Release: `2.2.5`
+Release: `2.2.6`
 
 Publication status: NOT APPROVED
 
 Candidate source: pending immutable candidate commit and build artifacts.
 
-The archived [2.2.4 attestation](docs/release-evidence/v2.2.4/final-attestations/CLEAN_VM_VERIFICATION.md) applies only to its original binaries. Complete these checks against the new 2.2.5 artifacts and record exact hashes, source commit, hardware, and evidence before publication.
+The archived [2.2.4 attestation](docs/release-evidence/v2.2.4/final-attestations/CLEAN_VM_VERIFICATION.md) applies only to its original binaries. Complete these checks against the new 2.2.6 artifacts and record exact hashes, source commit, hardware, and evidence before publication.
 
 - [ ] Verify the exact candidate installer and portable artifact hashes.
 - [ ] Install on clean Windows without elevation and launch through shortcuts.

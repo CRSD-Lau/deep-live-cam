@@ -1,5 +1,5 @@
 param(
-    [string]$AppVersion = "2.2.5",
+    [string]$AppVersion = "2.2.6",
     [string]$PublisherName = "Neil Mitchell",
     [string]$TimestampUrl = "http://timestamp.digicert.com",
     [switch]$TrustForCurrentUser

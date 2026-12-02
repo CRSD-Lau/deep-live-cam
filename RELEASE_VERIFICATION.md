@@ -2,18 +2,19 @@
 author: Neil Mitchell
 creator: Neil Mitchell
 last_modified_by: Neil Mitchell
-date: 2026-10-25
+modifier: Neil Mitchell
+date: 2026-12-02
 ---
 
 # Windows Release Verification
 
-Release: `2.2.5`
+Release: `2.2.6`
 
 Status: PENDING
 
 Publication status: NOT APPROVED
 
-This is the 2.2.5 security release candidate. The [archived 2.2.4 receipt](docs/release-evidence/v2.2.4/final-attestations/RELEASE_VERIFICATION.md) applies only to its original artifacts.
+This is the 2.2.6 security release candidate. The [archived 2.2.4 receipt](docs/release-evidence/v2.2.4/final-attestations/RELEASE_VERIFICATION.md) applies only to its original artifacts.
 
 - [ ] Complete source CI, CodeQL, dependency lock reproducibility, and security audits.
 - [ ] Build both Windows profiles and corresponding source from the same immutable commit.
@@ -23,4 +24,4 @@ This is the 2.2.5 security release candidate. The [archived 2.2.4 receipt](docs/
 - [ ] Complete all active manual gate documents and strict publish-readiness verification.
 - [ ] Obtain publication authorization for the verified candidate before tagging or publishing.
 
-The installed application and latest public v2.2.4 remain unchanged during preparation. Preserve current user data and a verified backup before any separately authorized upgrade. Use the Windows Release Candidate Build workflow with `app_version=2.2.5` and `git_ref=<immutable source SHA>`.
+The published v2.2.5 release is the baseline for upgrade testing. Preserve current user data and a verified backup before any separately authorized upgrade. Use the Windows Release Candidate Build workflow with `app_version=2.2.6` and `git_ref=<immutable source SHA>`.
