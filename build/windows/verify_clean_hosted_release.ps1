@@ -143,6 +143,20 @@ try {
     $receipt.checks.clean_version_226 = Invoke-LoggedProcess $cli @('--version') 'clean-version-226'
     Assert-True ((Get-Content -LiteralPath (Join-Path $OutputDir 'clean-version-226.stdout.log') -Raw) -match '2\.2\.6') 'Clean 2.2.6 CLI returned the wrong version.'
     $freshCliHash = (Get-FileHash -LiteralPath $cli -Algorithm SHA256).Hash
+    $receipt.candidate_cli_sha256 = $freshCliHash
+    if ($env:EXPORT_CANDIDATE_RUNTIME -eq 'true') {
+        $runtimePath = Join-Path $env:RUNNER_TEMP 'dlc-tested-cuda-runtime'
+        Assert-True (-not (Test-Path -LiteralPath $runtimePath)) 'Runtime staging already exists.'
+        New-Item -ItemType Directory -Path $runtimePath | Out-Null
+        $programFiles = Get-ChildItem -LiteralPath $installDir -Force |
+            Where-Object { $_.Name -notmatch '^unins[0-9]+\.(exe|dat|msg)$' }
+        foreach ($programFile in $programFiles) {
+            Copy-Item -LiteralPath $programFile.FullName -Destination $runtimePath -Recurse -Force
+        }
+        $testCli = Join-Path $runtimePath 'DeepLiveCamStudioCLI.exe'
+        Assert-True ((Get-FileHash -LiteralPath $testCli -Algorithm SHA256).Hash -eq $freshCliHash) 'Staged CLI differs from the exact installer payload.'
+        $receipt.checks.cuda_runtime_staged = 'PASS'
+    }
     $uninstaller = Get-RegisteredUninstaller
     $receipt.checks.clean_uninstall_226 = Invoke-LoggedProcess $uninstaller @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') 'clean-uninstall-226'
     Assert-True (-not (Test-Path -LiteralPath $cli)) 'Clean uninstall left the CLI executable.'

@@ -17,6 +17,7 @@ jobs:
         previous_version: ["2.2.4", "2.2.5"]
     env:
       PREVIOUS_VERSION: ${{ matrix.previous_version }}
+      EXPORT_CANDIDATE_RUNTIME: ${{ matrix.previous_version == '2.2.5' }}
     steps:
       - name: Check out validation script
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -58,3 +59,14 @@ jobs:
           path: ${{ runner.temp }}/dlc-clean-validation/*
           if-no-files-found: warn
           retention-days: 7
+
+      - name: Retain the exact tested CUDA program files for hardware verification
+        if: ${{ success() && matrix.previous_version == '2.2.5' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: DeepLiveCamStudio-2.2.6-tested-cuda-runtime-${{ github.run_id }}
+          path: ${{ runner.temp }}/dlc-tested-cuda-runtime
+          if-no-files-found: error
+          include-hidden-files: true
+          compression-level: 1
+          retention-days: 3
