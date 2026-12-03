@@ -2,20 +2,21 @@
 author: Neil Mitchell
 creator: Neil Mitchell
 last_modified_by: Neil Mitchell
-date: 2026-10-25
+modifier: Neil Mitchell
+date: 2026-12-02
 ---
 
 # Processing Verification
 
 Status: PENDING
 
-Release: `2.2.5`
+Release: `2.2.6`
 
 Publication status: NOT APPROVED
 
 Candidate source: pending immutable candidate commit and build artifacts.
 
-The archived [2.2.4 attestation](docs/release-evidence/v2.2.4/final-attestations/PROCESSING_VERIFICATION.md) applies only to its original binaries. Complete these checks against the new 2.2.5 artifacts and record exact hashes, source commit, hardware, and evidence before publication.
+The archived [2.2.4 attestation](docs/release-evidence/v2.2.4/final-attestations/PROCESSING_VERIFICATION.md) applies only to its original binaries. Complete these checks against the new 2.2.6 artifacts and record exact hashes, source commit, hardware, and evidence before publication.
 
 - [ ] Run strict CUDA and DirectML provider probes on supported NVIDIA and AMD hardware.
 - [ ] Verify packaged Preview, Render, enhancement, CPU fallback, and Live Output.

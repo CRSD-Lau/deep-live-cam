@@ -8,7 +8,7 @@ and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Security
 
-- The [Windows candidate](https://github.com/CRSD-Lau/deep-live-cam/actions/runs/46934140797) assembled the CUDA installer, DirectML portable bundle, and corresponding source from `92d8b385`. Its published predecessor remains tied to `2d60d2e6`. The candidate still requires CUDA and DirectML hardware, clean Windows install and upgrade, and OBS receiver validation before publication.
+- Advance to 2.2.6 for the Windows security release. The CUDA and DirectML locks include Soup Sieve 4.1.3 and setuptools 84.2.1. Build and validate both Windows artifacts and corresponding source from the same commit.
 
 
 ### Maintenance
