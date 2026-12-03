@@ -5,6 +5,7 @@
 # downloaded release installers without building an application environment.
 param(
     [Parameter(Mandatory = $true)][string]$PreviousInstaller,
+    [Parameter(Mandatory = $true)][ValidateSet('2.2.4', '2.2.5')][string]$PreviousVersion,
     [Parameter(Mandatory = $true)][string]$CandidateInstaller,
     [Parameter(Mandatory = $true)][ValidatePattern('^[a-fA-F0-9]{64}$')][string]$CandidateHash,
     [Parameter(Mandatory = $true)][string]$OutputDir
@@ -15,7 +16,11 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows') {
     throw 'This installer gate runs only on a disposable GitHub Actions Windows runner.'
 }
 
-$previousHash = 'CB791D82188DB06E70DFC0A0229D2005AE43636A7D0CFCCCFAEAC802580702DF'
+$publishedHashes = @{
+    '2.2.4' = 'D91080BEF32A6BB731830599BFDA90EECA4844D20AF6D34E67957C0BDA2B48BF'
+    '2.2.5' = 'CB791D82188DB06E70DFC0A0229D2005AE43636A7D0CFCCCFAEAC802580702DF'
+}
+$previousHash = $publishedHashes[$PreviousVersion]
 
 $candidateSource = 'b07abe372f4b0f04a4abb2a448312d282247233e'
 $installDir = Join-Path $env:LOCALAPPDATA 'Programs\DeepLiveCamStudio'
@@ -35,6 +40,7 @@ $receipt = [ordered]@{
     os_build = (Get-CimInstance Win32_OperatingSystem).BuildNumber
     candidate_source_commit = $candidateSource
     status = 'FAIL'
+    previous_release_version = $PreviousVersion
     previous_installer = [ordered]@{}
     candidate_installer = [ordered]@{}
     checks = [ordered]@{}
@@ -110,7 +116,7 @@ try {
     $newActual = (Get-FileHash -LiteralPath $CandidateInstaller -Algorithm SHA256).Hash
     $receipt.previous_installer = [ordered]@{ name = (Split-Path -Leaf $PreviousInstaller); bytes = (Get-Item -LiteralPath $PreviousInstaller).Length; sha256 = $oldActual }
     $receipt.candidate_installer = [ordered]@{ name = (Split-Path -Leaf $CandidateInstaller); bytes = (Get-Item -LiteralPath $CandidateInstaller).Length; sha256 = $newActual }
-    Assert-True ($oldActual -eq $previousHash) 'Published 2.2.5 installer SHA-256 mismatch.'
+    Assert-True ($oldActual -eq $previousHash) "Published $PreviousVersion installer SHA-256 mismatch."
     Assert-True ($newActual -eq $candidateHash) 'Exact 2.2.6 candidate installer SHA-256 mismatch.'
     Assert-True ($oldActual -ne $newActual) 'Published and candidate installers have identical bytes.'
     $receipt.checks.exact_downloaded_bytes = 'PASS'
@@ -143,15 +149,15 @@ try {
     Assert-True (-not (Test-Path -LiteralPath $uninstallKey)) 'Clean uninstall left the HKCU registration.'
     Assert-True (-not (Test-Path -LiteralPath $userDataDir)) 'Clean version check unexpectedly created user data.'
 
-    $receipt.checks.install_published_225 = Invoke-LoggedProcess $PreviousInstaller @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/NOICONS') 'install-published'
-    Assert-True (Test-Path -LiteralPath $cli) 'published 2.2.5 clean install has no CLI executable.'
-    Assert-True (Test-Path -LiteralPath $uninstallKey) 'published 2.2.5 install has no HKCU uninstall registration.'
-    Assert-True (-not (Test-Path -LiteralPath $machineUninstallKey)) 'published 2.2.5 installer unexpectedly registered machine-wide.'
+    $receipt.checks.install_published = Invoke-LoggedProcess $PreviousInstaller @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/NOICONS') 'install-published'
+    Assert-True (Test-Path -LiteralPath $cli) "published $PreviousVersion clean install has no CLI executable."
+    Assert-True (Test-Path -LiteralPath $uninstallKey) "published $PreviousVersion install has no HKCU uninstall registration."
+    Assert-True (-not (Test-Path -LiteralPath $machineUninstallKey)) "published $PreviousVersion installer unexpectedly registered machine-wide."
     $oldRegistration = Get-ItemProperty -LiteralPath $uninstallKey
-    Assert-True ($oldRegistration.DisplayVersion -eq '2.2.5') 'published 2.2.5 registered the wrong version.'
-    Assert-True ([IO.Path]::GetFullPath($oldRegistration.InstallLocation).TrimEnd('\') -eq [IO.Path]::GetFullPath($installDir).TrimEnd('\')) 'published 2.2.5 registered an unexpected install path.'
-    $receipt.checks.version_published_225 = Invoke-LoggedProcess $cli @('--version') 'version-published'
-    Assert-True ((Get-Content -LiteralPath (Join-Path $OutputDir 'version-published.stdout.log') -Raw) -match '2\.2\.5') 'Installed published 2.2.5 CLI returned the wrong version.'
+    Assert-True ($oldRegistration.DisplayVersion -eq $PreviousVersion) "published $PreviousVersion registered the wrong version."
+    Assert-True ([IO.Path]::GetFullPath($oldRegistration.InstallLocation).TrimEnd('\') -eq [IO.Path]::GetFullPath($installDir).TrimEnd('\')) "published $PreviousVersion registered an unexpected install path."
+    $receipt.checks.version_published = Invoke-LoggedProcess $cli @('--version') 'version-published'
+    Assert-True ((Get-Content -LiteralPath (Join-Path $OutputDir 'version-published.stdout.log') -Raw) -match ([regex]::Escape($PreviousVersion))) "Installed published $PreviousVersion CLI returned the wrong version."
 
     New-Item -ItemType Directory -Path (Join-Path $userDataDir 'models') -Force | Out-Null
     $modelSentinel = Join-Path $userDataDir 'models\validation-preserve.txt'
