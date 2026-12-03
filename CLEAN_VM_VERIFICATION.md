@@ -1,5 +1,4 @@
 ---
-title: Clean Windows Verification
 author: Neil Mitchell
 creator: Neil Mitchell
 last_modified_by: Neil Mitchell
@@ -9,16 +8,17 @@ date: 2026-12-02
 
 # Clean Windows Verification
 
-Status: PASS
+Status: PENDING
 
-Release: 2.2.6
+Release: `2.2.6`
 
-Publication status: APPROVED
+Publication status: NOT APPROVED
 
-Candidate source: b07abe372f4b0f04a4abb2a448312d282247233e
-- [x] Fresh install and uninstall passed for the exact CUDA installer with its SHA-256 verified.
-- [x] Both public baselines, 2.2.4 and 2.2.5, upgraded on disposable Windows Server 2022 runners. The installed executable matched the fresh candidate and the settings and model files survived upgrade and uninstall.
-- [x] The release owner confirmed interactive clean Windows acceptance and shortcut launch for the exact 2.2.6 builds.
-- [x] The hosted installer verified per-user registration, consent cancellation, CPU startup, and model exclusion.
+Candidate source: pending immutable candidate commit and build artifacts.
 
-[Exact hosted Windows tests](https://github.com/CRSD-Lau/deep-live-cam/actions/runs/47007017790) · [Owner confirmation](docs/release-evidence/v2.2.6/OWNER_MANUAL_CONFIRMATION.md)
+The archived [2.2.4 attestation](docs/release-evidence/v2.2.4/final-attestations/CLEAN_VM_VERIFICATION.md) applies only to its original binaries. Complete these checks against the new 2.2.6 artifacts and record exact hashes, source commit, hardware, and evidence before publication.
+
+- [ ] Verify the exact candidate installer and portable artifact hashes.
+- [ ] Install on clean Windows without elevation and launch through shortcuts.
+- [ ] Upgrade from 2.2.4, preserve user data, and verify migration/uninstall behavior.
+- [ ] Verify model consent, missing-model behavior, and interactive uninstall choices.

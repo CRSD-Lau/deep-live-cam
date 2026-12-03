@@ -1,5 +1,4 @@
 ---
-title: Windows Release Verification
 author: Neil Mitchell
 creator: Neil Mitchell
 last_modified_by: Neil Mitchell
@@ -9,20 +8,20 @@ date: 2026-12-02
 
 # Windows Release Verification
 
-Status: PASS
+Release: `2.2.6`
 
-Release: 2.2.6
+Status: PENDING
 
-Publication status: APPROVED
+Publication status: NOT APPROVED
 
-Candidate source: b07abe372f4b0f04a4abb2a448312d282247233e
-- Local installer automation passed: **YES**
-- Public-release source archive from clean Git ref: **YES**
-- Exact CUDA, DirectML and CPU runtime checks passed: **YES**
-- Clean Windows install and upgrades from 2.2.4 and 2.2.5 passed: **YES**
-- Manual gate evidence complete: **YES**
-- Ready to publish without remaining manual gates: **YES**
+This is the 2.2.6 security release candidate. The [archived 2.2.4 receipt](docs/release-evidence/v2.2.4/final-attestations/RELEASE_VERIFICATION.md) applies only to its original artifacts.
 
-The verified package files are the CUDA installer, DirectML portable zip, and matching source archive from the candidate build. The published SHA-256 list identifies the exact bytes.
+- [ ] Complete source CI, CodeQL, dependency lock reproducibility, and security audits.
+- [ ] Build both Windows profiles and corresponding source from the same immutable commit.
+- [ ] Verify installer, portable archive, source hashes, dependency inventories, and licence notices.
+- [ ] Validate exact candidate CUDA/DirectML provider and processing behavior on supported hardware.
+- [ ] Complete fresh clean-Windows installation/upgrade and OBS receiver checks.
+- [ ] Complete all active manual gate documents and strict publish-readiness verification.
+- [ ] Obtain publication authorization for the verified candidate before tagging or publishing.
 
-[Protected source checks](https://github.com/CRSD-Lau/deep-live-cam/pull/125) · [Candidate package checks](https://github.com/CRSD-Lau/deep-live-cam/actions/runs/47000026469) · [Clean Windows checks](https://github.com/CRSD-Lau/deep-live-cam/actions/runs/47007017790) · [Manual gate record](docs/release-evidence/v2.2.6/MANUAL_RELEASE_GATES.md) · [Owner confirmation](docs/release-evidence/v2.2.6/OWNER_MANUAL_CONFIRMATION.md)
+The published v2.2.5 release is the baseline for upgrade testing. Preserve current user data and a verified backup before any separately authorized upgrade. Use the Windows Release Candidate Build workflow with `app_version=2.2.6` and `git_ref=<immutable source SHA>`.
