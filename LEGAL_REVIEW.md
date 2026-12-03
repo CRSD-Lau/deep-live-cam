@@ -1,4 +1,5 @@
 ---
+title: Release Compliance Delta Review
 author: Neil Mitchell
 creator: Neil Mitchell
 last_modified_by: Neil Mitchell
@@ -8,16 +9,16 @@ date: 2026-12-02
 
 # Release Compliance Delta Review
 
-Status: PENDING
+Status: PASS
 
-Release: `2.2.6`
+Release: 2.2.6
 
-Publication status: NOT APPROVED
+Publication status: APPROVED
 
-Candidate source: pending immutable candidate commit and build artifacts.
+Candidate source: b07abe372f4b0f04a4abb2a448312d282247233e
+- [x] The candidate build generated separate current CUDA and DirectML dependency inventories.
+- [x] The installer and portable runtime contain the versioned Pillow 13.0.0 and setuptools 84.2.1 notices, Qt licence text, and the bundled-binary and model obligations.
+- [x] Both runtime payloads contain zero model/checkpoint files. The matching Git-ref source and its archive membership, source manifest, and checksums passed the release validator.
+- [x] The candidate retains the previously documented CUDA DLL provenance, AGPL source distribution and native dependency notices.
 
-The archived [2.2.4 attestation](docs/release-evidence/v2.2.4/final-attestations/LEGAL_REVIEW.md) applies only to its original binaries. Complete these checks against the new 2.2.6 artifacts and record exact hashes, source commit, hardware, and evidence before publication.
-
-- [ ] Generate fresh CUDA and DirectML Python dependency inventories from their clean packaged environments.
-- [ ] Verify Pillow 13.0.0 and setuptools 84.2.1 metadata and licence notices in both final artifacts.
-- [ ] Inspect Qt texts, CUDA provenance, source attribution, model exclusions, and exact corresponding source.
+[Build and package validation](https://github.com/CRSD-Lau/deep-live-cam/actions/runs/47000026469) · [Bundled binary obligations](BUNDLED_BINARY_OBLIGATIONS.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

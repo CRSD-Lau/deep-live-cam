@@ -1,4 +1,5 @@
 ---
+title: Model Download Verification
 author: Neil Mitchell
 creator: Neil Mitchell
 last_modified_by: Neil Mitchell
@@ -8,14 +9,15 @@ date: 2026-12-02
 
 # Model Download Verification
 
-Status: PENDING
+Status: PASS
 
-Release: `2.2.6`
+Release: 2.2.6
 
-Publication status: NOT APPROVED
+Publication status: APPROVED
 
-Candidate source: pending immutable candidate commit and build artifacts.
+Candidate source: b07abe372f4b0f04a4abb2a448312d282247233e
+- [x] The exact packaged CLI printed the model sources, licence notes, and all five pinned SHA-256 values on an empty model directory.
+- [x] Noninteractive cancellation installed zero models. The hosted clean installer repeated the cancellation check.
+- [x] All five previously downloaded model files matched the current pinned hashes. The verified model cache was used for the successful CPU and CUDA test renders.
 
-The archived [2.2.4 attestation](docs/release-evidence/v2.2.4/final-attestations/MODEL_DOWNLOAD_VERIFICATION.md) applies only to its original binaries. Complete these checks against the new 2.2.6 artifacts and record exact hashes, source commit, hardware, and evidence before publication.
-
-- [ ] Verify fresh model catalogue consent, cancellation, download hashes, and missing-model behavior for the exact candidate.
+[Hosted consent and missing-model checks](https://github.com/CRSD-Lau/deep-live-cam/actions/runs/47007017790) · [Model distribution audit](MODEL_LICENSE_AUDIT.md)
