@@ -23,4 +23,4 @@ Candidate source: b07abe372f4b0f04a4abb2a448312d282247233e
 - [x] Clean installation, upgrade from both public baselines, and data preservation passed. The owner confirmed interactive acceptance.
 - [x] The release owner explicitly approved publishing the tested 2.2.6 files and corresponding source.
 
-[Manual gate record](MANUAL_RELEASE_GATES.md) · [Final release verification](RELEASE_VERIFICATION.md) · [Owner confirmation](OWNER_MANUAL_CONFIRMATION.md)
+[Manual gate record](docs/release-evidence/v2.2.6/MANUAL_RELEASE_GATES.md) · [Final release verification](RELEASE_VERIFICATION.md) · [Owner confirmation](docs/release-evidence/v2.2.6/OWNER_MANUAL_CONFIRMATION.md)

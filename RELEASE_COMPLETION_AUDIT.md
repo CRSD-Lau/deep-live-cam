@@ -1,4 +1,5 @@
 ---
+title: Release Completion Audit
 author: Neil Mitchell
 creator: Neil Mitchell
 last_modified_by: Neil Mitchell
@@ -8,20 +9,13 @@ date: 2026-12-02
 
 # Release Completion Audit
 
-Release: `2.2.6`
+Status: PASS
 
-Status: PENDING
+Release: 2.2.6
 
-Publication status: NOT APPROVED
+Publication status: APPROVED
 
-This is the 2.2.6 security release candidate. The [archived 2.2.4 receipt](docs/release-evidence/v2.2.4/final-attestations/RELEASE_COMPLETION_AUDIT.md) applies only to its original artifacts.
+Candidate source: b07abe372f4b0f04a4abb2a448312d282247233e
+The protected source commit identifies the compiled package and matching source archive. The final release verification and cutover records document the exact checks and owner approval.
 
-- [ ] Complete source CI, CodeQL, dependency lock reproducibility, and security audits.
-- [ ] Build both Windows profiles and corresponding source from the same immutable commit.
-- [ ] Verify installer, portable archive, source hashes, dependency inventories, and licence notices.
-- [ ] Validate exact candidate CUDA/DirectML provider and processing behavior on supported hardware.
-- [ ] Complete fresh clean-Windows installation/upgrade and OBS receiver checks.
-- [ ] Complete all active manual gate documents and strict publish-readiness verification.
-- [ ] Obtain publication authorization for the verified candidate before tagging or publishing.
-
-The published v2.2.5 release is the baseline for upgrade testing. Preserve current user data and a verified backup before any separately authorized upgrade. Use the Windows Release Candidate Build workflow with `app_version=2.2.6` and `git_ref=<immutable source SHA>`.
+[Release verification](RELEASE_VERIFICATION.md) · [Cutover results](RELEASE_CUTOVER_STATUS.md) · [Release assets and checksums](https://github.com/CRSD-Lau/deep-live-cam/releases/download/v2.2.6/RELEASE_ASSETS.md) · [Owner confirmation](docs/release-evidence/v2.2.6/OWNER_MANUAL_CONFIRMATION.md)

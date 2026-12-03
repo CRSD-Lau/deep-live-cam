@@ -20,4 +20,4 @@ Candidate source: b07abe372f4b0f04a4abb2a448312d282247233e
 - [x] Noninteractive cancellation installed zero models. The hosted clean installer repeated the cancellation check.
 - [x] All five previously downloaded model files matched the current pinned hashes. The verified model cache was used for the successful CPU and CUDA test renders.
 
-[Hosted consent and missing-model checks](https://github.com/CRSD-Lau/deep-live-cam/actions/runs/47007017790) · [Model distribution audit](MODEL_LICENSE_AUDIT.md)
+[Hosted consent and missing-model checks](https://github.com/CRSD-Lau/deep-live-cam/actions/runs/47007017790) · [Model distribution audit](LICENSES/MODEL_LICENSE_AUDIT.md)

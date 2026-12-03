@@ -21,4 +21,4 @@ Candidate source: b07abe372f4b0f04a4abb2a448312d282247233e
 - [x] The release owner confirmed interactive clean Windows acceptance and shortcut launch for the exact 2.2.6 builds.
 - [x] The hosted installer verified per-user registration, consent cancellation, CPU startup, and model exclusion.
 
-[Exact hosted Windows tests](https://github.com/CRSD-Lau/deep-live-cam/actions/runs/47007017790) · [Owner confirmation](OWNER_MANUAL_CONFIRMATION.md)
+[Exact hosted Windows tests](https://github.com/CRSD-Lau/deep-live-cam/actions/runs/47007017790) · [Owner confirmation](docs/release-evidence/v2.2.6/OWNER_MANUAL_CONFIRMATION.md)

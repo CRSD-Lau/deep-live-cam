@@ -21,4 +21,4 @@ Candidate source: b07abe372f4b0f04a4abb2a448312d282247233e
 - [x] Both runtime payloads contain zero model/checkpoint files. The matching Git-ref source and its archive membership, source manifest, and checksums passed the release validator.
 - [x] The candidate retains the previously documented CUDA DLL provenance, AGPL source distribution and native dependency notices.
 
-[Build and package validation](https://github.com/CRSD-Lau/deep-live-cam/actions/runs/47000026469) · [Bundled binary obligations](BUNDLED_BINARY_OBLIGATIONS.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Build and package validation](https://github.com/CRSD-Lau/deep-live-cam/actions/runs/47000026469) · [Bundled binary obligations](LICENSES/BUNDLED_BINARY_OBLIGATIONS.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
