@@ -8,6 +8,8 @@ date: 2026-12-02
 
 # Windows Release Checklist
 
+The published 2.2.6 checks are recorded in the [2.2.6 release evidence](docs/release-evidence/v2.2.6/README.md). Use this template for a new candidate build.
+
 Release: `2.2.6`
 
 Status: PENDING

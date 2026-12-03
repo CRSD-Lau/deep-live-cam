@@ -6,6 +6,10 @@ and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.2.6] - 2026-12-02
+
+Published Windows security packages for CUDA and DirectML, with verified source and checksums. [GitHub release](https://github.com/CRSD-Lau/deep-live-cam/releases/tag/v2.2.6) · [Release evidence](docs/release-evidence/v2.2.6/README.md)
+
 ### Security
 
 - Advance to 2.2.6 for the Windows security release. The CUDA and DirectML locks include Soup Sieve 4.1.3 and setuptools 84.2.1. Build and validate both Windows artifacts and corresponding source from the same commit.
