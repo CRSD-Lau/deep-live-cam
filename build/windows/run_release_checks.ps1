@@ -1,5 +1,5 @@
 param(
-    [string]$AppVersion = "2.2.6",
+    [string]$AppVersion = "2.2.7",
     [string]$Python = "python",
     [string]$GitRef = "HEAD",
     [string]$IsccPath = "",

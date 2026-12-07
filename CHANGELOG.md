@@ -6,6 +6,15 @@ and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.2.7] - 2026-12-07
+
+Windows security release candidate for CUDA and DirectML.
+
+### Security
+
+- Ship filelock 4.3.0 in both Windows profiles and include its current third-party licence. [Security advisory](https://github.com/advisories/GHSA-fmp2-7mgr-gp5h)
+- Prepare fresh installers and matching source from the same commit. Existing models, settings and the installer registration stay compatible with the previous release.
+
 ## [2.2.6] - 2026-12-02
 
 Published Windows security packages for CUDA and DirectML, with verified source and checksums. [GitHub release](https://github.com/CRSD-Lau/deep-live-cam/releases/tag/v2.2.6) · [Release evidence](docs/release-evidence/v2.2.6/README.md)
@@ -221,7 +230,7 @@ the tested binaries and corresponding source at `617c733d42a10a2fcba036385e19d66
 - Fixed alpha-channel preview frames before face detection and swap inference.
 - Fixed packaged desktop startup on clean Windows laptops.
 
-[Unreleased]: https://github.com/CRSD-Lau/deep-live-cam/compare/v2.2.5...HEAD
+[Unreleased]: https://github.com/CRSD-Lau/deep-live-cam/compare/v2.2.6...HEAD
 [2.2.5]: https://github.com/CRSD-Lau/deep-live-cam/compare/v2.2.4...v2.2.5
 [2.2.4]: https://github.com/CRSD-Lau/deep-live-cam/compare/v2.2.3...v2.2.4
 [2.2.3]: https://github.com/CRSD-Lau/deep-live-cam/compare/v2.2.2...v2.2.3
