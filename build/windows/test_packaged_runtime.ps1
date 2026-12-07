@@ -54,7 +54,7 @@ $RequiredFiles = @(
     "LICENSES\THIRD_PARTY_LICENSES\README.md",
     "LICENSES\THIRD_PARTY_LICENSES\pillow-13.0.0\licenses\LICENSE",
     "LICENSES\THIRD_PARTY_LICENSES\certifi-2026.10.23\licenses\LICENSE",
-    "LICENSES\THIRD_PARTY_LICENSES\filelock-4.2.4\licenses\LICENSE",
+    "LICENSES\THIRD_PARTY_LICENSES\filelock-4.3.0\licenses\LICENSE",
     "LICENSES\THIRD_PARTY_LICENSES\tensorflow-2.19.1\package\THIRD_PARTY_NOTICES.txt",
     $OnnxRuntimeLicense,
     "LICENSES\THIRD_PARTY_LICENSES\opencv-python-4.10.0.84\package\LICENSE-3RD-PARTY.txt",

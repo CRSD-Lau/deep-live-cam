@@ -55,7 +55,7 @@ def fixture_repository(tmp_path, directml, separator="/"):
                           "LICENSE", "_internal/sklearn/.libs/vcomp140.dll",
                           "LICENSES/THIRD_PARTY_LICENSES/pillow-13.0.0/licenses/LICENSE",
                           "LICENSES/THIRD_PARTY_LICENSES/certifi-2026.10.23/licenses/LICENSE",
-                          "LICENSES/THIRD_PARTY_LICENSES/filelock-4.2.4/licenses/LICENSE"):
+                          "LICENSES/THIRD_PARTY_LICENSES/filelock-4.3.0/licenses/LICENSE"):
                 info = zipfile.ZipInfo(entry)
                 info.filename = entry.replace("/", separator)
                 archive.writestr(info, b"NON-EXECUTABLE PORTABLE FIXTURE")

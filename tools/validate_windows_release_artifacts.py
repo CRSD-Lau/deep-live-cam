@@ -295,7 +295,7 @@ def _validate_directml_portable(
         "_internal/sklearn/.libs/vcomp140.dll",
         "LICENSES/THIRD_PARTY_LICENSES/pillow-13.0.0/licenses/LICENSE",
         "LICENSES/THIRD_PARTY_LICENSES/certifi-2026.10.23/licenses/LICENSE",
-        "LICENSES/THIRD_PARTY_LICENSES/filelock-4.2.4/licenses/LICENSE",
+        "LICENSES/THIRD_PARTY_LICENSES/filelock-4.3.0/licenses/LICENSE",
     }
     try:
         with zipfile.ZipFile(archive_path) as archive:

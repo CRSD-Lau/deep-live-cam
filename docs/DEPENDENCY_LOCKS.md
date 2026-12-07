@@ -55,6 +55,14 @@ For every lock update:
 
 Dependabot monitors the maintained root manifests weekly. Major upgrades remain ignored and must be proposed deliberately; this repository does not auto-merge dependency updates.
 
+## Filelock security update (2026-12-07)
+
+Both Windows application profiles pin filelock 4.3.0. The bundle validators
+require the licence from that version. This source update addresses the latest
+filelock advisories, including
+[GHSA-fmp2-7mgr-gp5h](https://github.com/advisories/GHSA-fmp2-7mgr-gp5h).
+New release assets require clean builds and the release gates above.
+
 ## Source maintenance after 2.2.5 (2026-11-23)
 
 The maintained source now pins pip 26.3, setuptools 84.2.1, and
