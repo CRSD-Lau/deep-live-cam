@@ -11,7 +11,7 @@ def license_source(tmp_path: Path, profile: str) -> Path:
     notices.mkdir(parents=True)
     runtime = "onnxruntime-directml" if profile == "DirectML" else "onnxruntime-gpu"
     packages = [(runtime, "1.0"), ("pillow", "13.0.0"), ("certifi", "2026.10.23"),
-                ("filelock", "4.2.4"), ("setuptools", "84.1.0")]
+                ("filelock", "4.3.0"), ("setuptools", "84.1.0")]
     if profile == "Cuda":
         packages.append(("torch", "2.11.0+cu128"))
     (notices / "README.md").write_text("\n".join(f"- `{name}` `{version}`" for name, version in packages), encoding="utf-8")
