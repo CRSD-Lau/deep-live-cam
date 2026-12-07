@@ -3,20 +3,20 @@ author: Neil Mitchell
 creator: Neil Mitchell
 last_modified_by: Neil Mitchell
 modifier: Neil Mitchell
-date: 2026-12-02
+date: 2026-12-07
 ---
 
 # OBS Virtual Camera Verification
 
 Status: PENDING
 
-Release: `2.2.6`
+Release: `2.2.7`
 
 Publication status: NOT APPROVED
 
 Candidate source: pending immutable candidate commit and build artifacts.
 
-The archived [2.2.4 attestation](docs/release-evidence/v2.2.4/final-attestations/OBS_VIRTUAL_CAMERA_VERIFICATION.md) applies only to its original binaries. Complete these checks against the new 2.2.6 artifacts and record exact hashes, source commit, hardware, and evidence before publication.
+The archived [2.2.4 attestation](docs/release-evidence/v2.2.4/final-attestations/OBS_VIRTUAL_CAMERA_VERIFICATION.md) applies only to its original binaries. Complete these checks against the new 2.2.7 artifacts and record exact hashes, source commit, hardware, and evidence before publication.
 
 - [ ] Verify the exact packaged candidate and source commit.
 - [ ] Run physical-camera Live Output and confirm frames in an independent receiver.
