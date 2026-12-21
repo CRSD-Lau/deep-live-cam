@@ -76,11 +76,11 @@ def test_dependency_sources_match_reviewed_release_versions():
     assert "soupsieve>=4.0.0" in directml
     assert "tqdm>=4.70.0" in cuda
     assert "tqdm>=4.70.0" in directml
-    assert "pip==26.3" in build
+    assert "pip==26.3.1" in build
     assert "pyinstaller==6.22.3" in build
-    assert "pyinstaller-hooks-contrib==2026.10" in build
+    assert "pyinstaller-hooks-contrib==2026.11" in build
     assert "pytest==9.2.0" in dev
-    assert "ruff==0.17.6" in dev
+    assert "ruff==0.17.8" in dev
 
 
 def test_workflows_pin_python_and_validate_maintained_locks():
