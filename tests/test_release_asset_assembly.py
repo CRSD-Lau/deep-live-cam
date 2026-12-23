@@ -1,6 +1,7 @@
 """Exercise the real assembler and validator before an expensive binary build."""
 
 import shutil
+import hashlib
 import subprocess
 import sys
 import zipfile
@@ -9,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from modules.metadata import version as VERSION
+from tools import check_frozen_runtime_imports as frozen
 from tools import validate_windows_release_artifacts as validator
 
 
@@ -23,11 +25,11 @@ def write(path, content):
 
 def fixture_repository(tmp_path, directml, separator="/"):
     repo = tmp_path / "fixture-repo"
-    for path in [*ROOT.glob("*.md"), ROOT / "LICENSE", *ROOT.glob("LICENSES/*.md")]:
+    for path in [*ROOT.glob("*.md"), ROOT / "LICENSE", *ROOT.glob("LICENSES/*.md"), ROOT / "LICENSES/GPL-3.0.txt"]:
         target = repo / path.relative_to(ROOT)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(path, target)
-    for name in ("tools/validate_windows_release_artifacts.py", "tools/summarize_manual_release_gates.py",
+    for name in ("tools/validate_windows_release_artifacts.py", "tools/check_frozen_runtime_imports.py", "tools/summarize_manual_release_gates.py",
                  "build/windows/assemble_release_assets.ps1", "modules/metadata.py"):
         target = repo / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -53,12 +55,20 @@ def fixture_repository(tmp_path, directml, separator="/"):
         with zipfile.ZipFile(portable, "w") as archive:
             for entry in ("DeepLiveCamStudio.exe", "DeepLiveCamStudioCLI.exe", "README.md", "CHANGELOG.md",
                           "LICENSE", "_internal/sklearn/.libs/vcomp140.dll",
+                          "LICENSES/OBS_QUEUE_PROVENANCE.md", "LICENSES/GPL-3.0.txt",
                           "LICENSES/THIRD_PARTY_LICENSES/pillow-13.0.0/licenses/LICENSE",
                           "LICENSES/THIRD_PARTY_LICENSES/certifi-2026.10.23/licenses/LICENSE",
                           "LICENSES/THIRD_PARTY_LICENSES/filelock-4.3.0/licenses/LICENSE"):
                 info = zipfile.ZipInfo(entry)
                 info.filename = entry.replace("/", separator)
                 archive.writestr(info, b"NON-EXECUTABLE PORTABLE FIXTURE")
+            digest = hashlib.sha256(b"NON-EXECUTABLE PORTABLE FIXTURE").hexdigest().upper()
+            info = zipfile.ZipInfo("LICENSES/WINDOWS_BUNDLE_MANIFEST.md")
+            info.filename = info.filename.replace("/", separator)
+            archive.writestr(info, "\n".join([
+                f"- {frozen.CAMERA_ARCHIVE_MARKER}",
+                *(frozen.camera_manifest_line(name, digest) for name in frozen.EXECUTABLES),
+            ]))
             info = zipfile.ZipInfo("LICENSES/PYTHON_DEPENDENCIES_DIRECTML.md")
             info.filename = info.filename.replace("/", separator)
             archive.writestr(info, "FRESH DIRECTML INVENTORY FIXTURE")

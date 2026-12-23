@@ -7,6 +7,8 @@ modifier: Neil Mitchell
 
 # Python Dependency License Snapshot
 
+> **Historical inventory:** This checked-in snapshot predates the OBS queue replacement. It is not evidence of the next release candidate. Regenerate from each exact Windows build before distribution.
+
 Generated from the active Python environment. Package metadata can be incomplete or overly broad; this snapshot is release evidence, not legal advice. Re-generate and review this file for each public release candidate.
 
 The PyInstaller build may collect native DLLs and data files from dependencies even when their `.dist-info` directories are not copied into `dist`. Treat the licenses below as the dependency set to review for Windows binary redistribution.

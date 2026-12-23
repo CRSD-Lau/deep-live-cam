@@ -192,7 +192,8 @@ $RequiredFiles = @(
     "LICENSES\THIRD_PARTY_LICENSES\PySide6-6.11.1\METADATA",
     "LICENSES\THIRD_PARTY_LICENSES\PySide6-6.11.1\licenses\LicenseRef-Qt-Commercial.txt",
     "LICENSES\THIRD_PARTY_LICENSES\shiboken6-6.11.1\METADATA",
-    "LICENSES\THIRD_PARTY_LICENSES\pyvirtualcam-0.15.0\licenses\LICENSE",
+    "LICENSES\OBS_QUEUE_PROVENANCE.md",
+    "LICENSES\GPL-3.0.txt",
     "LICENSES\THIRD_PARTY_LICENSES\cv2_enumerate_cameras-1.1.15\LICENSE",
     "LICENSES\THIRD_PARTY_LICENSES\easydict-1.13\LICENSE",
     "LICENSES\THIRD_PARTY_LICENSES\torch-2.11.0_cu128\LICENSE",
@@ -240,6 +241,11 @@ if ($Forbidden) {
 
 if (Test-Path (Join-Path $InstallDir "_internal\torch")) {
     throw "Installed payload unexpectedly contains _internal\torch."
+}
+
+$LegacyCameraPayload = @(Get-ChildItem $InstallDir -Recurse | Where-Object { $_.Name -match "(?i)^(pyvirtualcam($|[.-])|_native_windows_(obs|unity_capture)($|[.]))" })
+if ($LegacyCameraPayload) {
+    throw "Installed payload contains the excluded legacy virtual-camera package."
 }
 
 $DevOnlyPayloadPaths = @(

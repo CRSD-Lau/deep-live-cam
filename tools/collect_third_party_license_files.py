@@ -19,7 +19,6 @@ BASE_HIGH_ATTENTION_PACKAGES = (
     "PySide6_Addons",
     "PySide6_Essentials",
     "shiboken6",
-    "pyvirtualcam",
     "cv2_enumerate_cameras",
     "easydict",
     "pillow",

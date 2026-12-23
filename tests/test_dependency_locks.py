@@ -39,6 +39,7 @@ def test_release_locks_are_hashed_and_keep_onnx_runtimes_isolated():
     for lock_text in (cuda, directml):
         names = requirement_names(lock_text)
         assert names
+        assert "pyvirtualcam" not in names
         assert lock_text.count("--hash=sha256:") >= len(names)
 
 
@@ -63,6 +64,7 @@ def test_dependency_sources_match_reviewed_release_versions():
     build = read("requirements-build-windows.txt")
     dev = read("requirements-dev.txt")
 
+    assert "pyvirtualcam" not in cuda and "pyvirtualcam" not in directml
     assert "onnxruntime-gpu==1.24.4" in cuda
     assert "opennsfw2==0.18.0" in cuda
     assert "opennsfw2==0.18.0" in directml

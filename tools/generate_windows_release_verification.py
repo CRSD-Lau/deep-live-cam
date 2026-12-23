@@ -11,10 +11,18 @@ from dataclasses import dataclass
 from pathlib import Path
 
 if __package__:
+    from .check_frozen_runtime_imports import (
+        EXECUTABLES, camera_manifest_failures, camera_path_failures, file_sha256,
+        source_archive_camera_failures, source_camera_failures,
+    )
     from .summarize_manual_release_gates import (
         gate_failures, gate_release_version, gate_status, open_checklist_items, read_text,
     )
 else:
+    from check_frozen_runtime_imports import (
+        EXECUTABLES, camera_manifest_failures, camera_path_failures, file_sha256,
+        source_archive_camera_failures, source_camera_failures,
+    )
     from summarize_manual_release_gates import (
         gate_failures, gate_release_version, gate_status, open_checklist_items, read_text,
     )
@@ -25,7 +33,7 @@ MANUAL_GATES = (
     "CPU fallback processing with downloaded models",
     "CUDA processing with downloaded models on a supported NVIDIA machine",
     "OBS Virtual Camera workflow with OBS installed and virtual camera enabled",
-    "Final legal review for model licenses, pyvirtualcam metadata, LGPL/GPL obligations, and Inno Setup commercial-use position",
+    "Final legal review for model licenses, OBS queue provenance, LGPL/GPL obligations, and Inno Setup commercial-use position",
 )
 
 MANUAL_GATE_EVIDENCE = {
@@ -34,7 +42,7 @@ MANUAL_GATE_EVIDENCE = {
     "CPU fallback processing with downloaded models": "PROCESSING_VERIFICATION.md",
     "CUDA processing with downloaded models on a supported NVIDIA machine": "PROCESSING_VERIFICATION.md",
     "OBS Virtual Camera workflow with OBS installed and virtual camera enabled": "OBS_VIRTUAL_CAMERA_VERIFICATION.md",
-    "Final legal review for model licenses, pyvirtualcam metadata, LGPL/GPL obligations, and Inno Setup commercial-use position": "LEGAL_REVIEW.md",
+    "Final legal review for model licenses, OBS queue provenance, LGPL/GPL obligations, and Inno Setup commercial-use position": "LEGAL_REVIEW.md",
 }
 
 
@@ -68,7 +76,8 @@ REQUIRED_DIST_FILES = (
     "LICENSES/THIRD_PARTY_LICENSES/PySide6-6.11.1/METADATA",
     "LICENSES/THIRD_PARTY_LICENSES/PySide6-6.11.1/licenses/LicenseRef-Qt-Commercial.txt",
     "LICENSES/THIRD_PARTY_LICENSES/shiboken6-6.11.1/METADATA",
-    "LICENSES/THIRD_PARTY_LICENSES/pyvirtualcam-0.15.0/licenses/LICENSE",
+    "LICENSES/OBS_QUEUE_PROVENANCE.md",
+    "LICENSES/GPL-3.0.txt",
     "LICENSES/THIRD_PARTY_LICENSES/cv2_enumerate_cameras-1.1.15/LICENSE",
     "LICENSES/THIRD_PARTY_LICENSES/easydict-1.13/LICENSE",
     "LICENSES/WINDOWS_BUNDLE_MANIFEST.md",
@@ -454,11 +463,29 @@ def _manual_gate_check(context: VerificationContext, gate: str) -> CheckResult:
 
 
 def evaluate_release_checks(context: VerificationContext) -> tuple[CheckResult, ...]:
+    manifest_text = read_text(context.manifest)
+    hashes = {name: file_sha256(context.dist_dir / name) for name in EXECUTABLES
+              if (context.dist_dir / name).is_file()}
+    camera_failures = camera_manifest_failures(manifest_text, hashes)
+    camera_failures.extend(camera_path_failures(
+        path.relative_to(context.dist_dir).as_posix() for path in context.dist_dir.rglob("*")
+    ))
+    camera_failures.extend(source_camera_failures(context.repo_root))
+    if context.latest_source and context.latest_source.is_file():
+        try:
+            camera_failures.extend(source_archive_camera_failures(context.latest_source, context.app_version))
+        except (OSError, UnicodeError, zipfile.BadZipFile) as exc:
+            camera_failures.append(f"Cannot check source archive virtual-camera dependencies: {exc}")
     checks = [
         CheckResult(
             "installer-automation",
             context.automated_installer_ok,
             () if context.automated_installer_ok else ("Local installer automation evidence is incomplete or failed.",),
+        ),
+        CheckResult(
+            "virtual-camera-exclusion",
+            not camera_failures,
+            tuple(camera_failures),
         ),
         _working_tree_check(context),
         _source_check(context),

@@ -20,6 +20,8 @@ def license_source(tmp_path: Path, profile: str) -> Path:
         path.parent.mkdir(parents=True)
         path.write_bytes(b"Upstream licence\r\n")
     (notices / "old-package-1.0").mkdir()
+    (source / "OBS_QUEUE_PROVENANCE.md").write_text("Provenance", encoding="utf-8")
+    (source / "GPL-3.0.txt").write_text("GNU GENERAL PUBLIC LICENSE", encoding="utf-8")
     (source / "PYTHON_DEPENDENCIES.md").write_text("CUDA current inventory", encoding="utf-8")
     (source / "PYTHON_DEPENDENCIES_DIRECTML.md").write_text("DirectML current inventory", encoding="utf-8")
     return source
@@ -43,6 +45,8 @@ def test_staging_retains_only_current_manifest_notices_and_marks_other_inventory
     assert not (output / "THIRD_PARTY_LICENSES/old-package-1.0").exists()
     assert (source / "THIRD_PARTY_LICENSES/old-package-1.0").exists()
     assert (output / "THIRD_PARTY_LICENSES/pillow-13.0.0/licenses/LICENSE").read_bytes() == b"Upstream licence\r\n"
+    assert (output / "OBS_QUEUE_PROVENANCE.md").is_file()
+    assert (output / "GPL-3.0.txt").is_file()
     assert not list(dist.glob(".licenses-*"))
 
 
@@ -68,3 +72,13 @@ def test_staging_refuses_source_as_runtime_destination(tmp_path):
     source.mkdir()
     with pytest.raises(ValueError, match="generated runtime"):
         staging.stage(source, tmp_path, "Cuda")
+
+
+def test_staging_refuses_stale_pyvirtualcam_inventory(tmp_path):
+    source = license_source(tmp_path, "Cuda")
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    manifest = source / "THIRD_PARTY_LICENSES" / "README.md"
+    manifest.write_text(manifest.read_text() + "\n- `pyvirtualcam` `0.15.0`\n")
+    with pytest.raises(ValueError, match="excluded pyvirtualcam"):
+        staging.stage(source, dist, "Cuda")

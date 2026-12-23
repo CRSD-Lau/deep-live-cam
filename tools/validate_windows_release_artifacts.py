@@ -9,6 +9,11 @@ import zipfile
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+if __package__:
+    from .check_frozen_runtime_imports import EXECUTABLES, camera_manifest_failures, camera_path_failures, source_archive_camera_failures
+else:
+    from check_frozen_runtime_imports import EXECUTABLES, camera_manifest_failures, camera_path_failures, source_archive_camera_failures
+
 
 FORBIDDEN_SUFFIXES = {".onnx", ".pth", ".safetensors"}
 FORBIDDEN_DIRS = {"models", "checkpoints", "model-cache", "model_cache"}
@@ -56,7 +61,8 @@ REQUIRED_SOURCE_ENTRIES = (
     "LICENSES/THIRD_PARTY_LICENSES/PySide6-6.11.1/METADATA",
     "LICENSES/THIRD_PARTY_LICENSES/PySide6-6.11.1/licenses/LicenseRef-Qt-Commercial.txt",
     "LICENSES/THIRD_PARTY_LICENSES/shiboken6-6.11.1/METADATA",
-    "LICENSES/THIRD_PARTY_LICENSES/pyvirtualcam-0.15.0/licenses/LICENSE",
+    "LICENSES/OBS_QUEUE_PROVENANCE.md",
+    "LICENSES/GPL-3.0.txt",
     "LICENSES/THIRD_PARTY_LICENSES/cv2_enumerate_cameras-1.1.15/LICENSE",
     "LICENSES/THIRD_PARTY_LICENSES/easydict-1.13/LICENSE",
     ".github/dependabot.yml",
@@ -116,6 +122,8 @@ REQUIRED_SOURCE_ENTRIES = (
     "modules/model_manager.py",
     "modules/paths.py",
     "modules/ui.py",
+    "runtime/obs_queue.py",
+    "runtime/virtual_cam.py",
     "modules/utilities.py",
     "modules/processors/frame/_onnx_enhancer.py",
     "modules/processors/frame/core.py",
@@ -128,6 +136,7 @@ REQUIRED_SOURCE_ENTRIES = (
     "tests/test_dependency_locks.py",
     "tests/test_stage_runtime_licenses.py",
     "tests/test_frozen_runtime_imports.py",
+    "tests/test_obs_queue.py",
     "tests/test_execution_providers.py",
     "tests/test_model_manager.py",
     "tests/test_validate_windows_release_artifacts.py",
@@ -164,6 +173,8 @@ REQUIRED_RELEASE_DOCUMENTS = (
     "COMPLIANCE.md",
     "THIRD_PARTY_NOTICES.md",
     "BUNDLED_BINARY_OBLIGATIONS.md",
+    "OBS_QUEUE_PROVENANCE.md",
+    "GPL-3.0.txt",
     "MODEL_LICENSE_AUDIT.md",
     "PYTHON_DEPENDENCIES.md",
     "PYTHON_DEPENDENCIES_DIRECTML.md",
@@ -186,6 +197,7 @@ class ValidationResult:
 @dataclass(frozen=True)
 class ReleaseAssetContext:
     assets_dir: Path
+    app_version: str
     installer: Path
     installer_hash: Path
     installer_digest: str
@@ -293,13 +305,35 @@ def _validate_directml_portable(
         "CHANGELOG.md",
         "LICENSE",
         "_internal/sklearn/.libs/vcomp140.dll",
+        "LICENSES/OBS_QUEUE_PROVENANCE.md",
+        "LICENSES/GPL-3.0.txt",
+        "LICENSES/WINDOWS_BUNDLE_MANIFEST.md",
         "LICENSES/THIRD_PARTY_LICENSES/pillow-13.0.0/licenses/LICENSE",
         "LICENSES/THIRD_PARTY_LICENSES/certifi-2026.10.23/licenses/LICENSE",
         "LICENSES/THIRD_PARTY_LICENSES/filelock-4.3.0/licenses/LICENSE",
     }
     try:
         with zipfile.ZipFile(archive_path) as archive:
-            names = {name.replace("\\", "/") for name in archive.namelist()}
+            entries = {}
+            for entry in archive.infolist():
+                name = entry.filename.replace("\\", "/")
+                if name in entries:
+                    fail(f"DirectML portable archive has duplicate normalized entry: {name}", failures)
+                entries[name] = entry
+            names = set(entries)
+            failures.extend(camera_path_failures(names))
+            manifest_entry = entries.get("LICENSES/WINDOWS_BUNDLE_MANIFEST.md")
+            if manifest_entry is not None:
+                manifest_text = archive.read(manifest_entry).decode("utf-8-sig")
+                hashes = {}
+                for filename in EXECUTABLES:
+                    if filename in entries:
+                        executable_digest = hashlib.sha256()
+                        with archive.open(entries[filename]) as handle:
+                            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                                executable_digest.update(chunk)
+                        hashes[filename] = executable_digest.hexdigest().upper()
+                failures.extend(camera_manifest_failures(manifest_text, hashes))
         for entry in sorted(required_entries - names):
             fail(f"DirectML portable archive missing required entry: {entry}", failures)
         forbidden_entries = source_archive_has_forbidden_entries(archive_path)
@@ -405,6 +439,7 @@ def _build_release_asset_context(
     )
     context = ReleaseAssetContext(
         assets_dir=assets_dir,
+        app_version=app_version,
         installer=installer,
         installer_hash=installer.with_suffix(installer.suffix + ".sha256"),
         installer_digest=sha256(installer) if installer.exists() else "",
@@ -449,6 +484,7 @@ def _check_source_archive(
 
     try:
         forbidden_entries = source_archive_has_forbidden_entries(context.source)
+        failures.extend(source_archive_camera_failures(context.source, context.app_version))
     except zipfile.BadZipFile:
         fail(
             f"release assets source archive is not a valid zip: {context.source.name}",
@@ -726,6 +762,7 @@ def main(argv: list[str] | None = None) -> int:
 
         try:
             forbidden_entries = source_archive_has_forbidden_entries(latest_source)
+            failures.extend(source_archive_camera_failures(latest_source, args.app_version))
             missing_entries = source_archive_missing_required_entries(latest_source, args.app_version)
         except zipfile.BadZipFile:
             fail(f"source archive is not a valid zip: {latest_source}", failures)

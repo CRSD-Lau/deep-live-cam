@@ -36,15 +36,15 @@ Known model sources used by the app:
 
 | File | Source | Observed license/status | Installer policy |
 | --- | --- | --- | --- |
-| `inswapper_128.onnx` | `hacksider/deep-live-cam` on Hugging Face | Hugging Face repo declares `gpl-3.0`; InsightFace model notices may restrict model use to non-commercial research | Excluded; explicit user download with URL, license note, and SHA-256 |
-| `inswapper_128_fp16.onnx` | `hacksider/deep-live-cam` on Hugging Face | Hugging Face repo declares `gpl-3.0`; same InsightFace risk | Excluded; explicit user download with URL, license note, and SHA-256 |
+| `inswapper_128.onnx` | `hacksider/deep-live-cam` on Hugging Face | Hugging Face repo declares `gpl-3.0`; InsightFace upstream restricts its pretrained models to non-commercial research unless separately licensed | Excluded; explicit user download with URL, license note, and SHA-256 |
+| `inswapper_128_fp16.onnx` | `hacksider/deep-live-cam` on Hugging Face | Hugging Face repo declares `gpl-3.0`; same upstream restriction | Excluded; explicit user download with URL, license note, and SHA-256 |
 | `GPEN-BFR-256.onnx` | `netrunner-exe/Face-Upscalers-onnx` on Hugging Face | No OSI license declared; model card states non-commercial, academic, educational use only | Excluded; explicit user download with URL, license note, and SHA-256 |
 | `GPEN-BFR-512.onnx` | `netrunner-exe/Face-Upscalers-onnx` on Hugging Face | No OSI license declared; model card states non-commercial, academic, educational use only | Excluded; explicit user download with URL, license note, and SHA-256 |
 | `gfpgan-1024.onnx` | `hacksider/deep-live-cam` on Hugging Face; derived from TencentARC/GFPGAN | Hugging Face mirror declares `gpl-3.0`; upstream GFPGAN is Apache-2.0, but converted-model provenance should be rechecked | Excluded; explicit user download with URL, license note, and SHA-256 |
 
 Current SHA-256 values are encoded in `modules/model_manager.py` and should be rechecked before each release.
 
-The model-source review was refreshed on 2026-05-19. The exact URLs and review notes are recorded in `LICENSES/MODEL_LICENSE_AUDIT.md`.
+The model-source review was refreshed on 2026-12-23 (all five mirror file pointer hashes match the recorded SHA-256 pins; this is not a redistribution grant). The exact URLs and review notes are recorded in `LICENSES/MODEL_LICENSE_AUDIT.md`.
 
 ## Dependency redistribution notes
 
@@ -53,18 +53,18 @@ The installer bundles Python wheels and native libraries collected by PyInstalle
 High-attention dependencies:
 
 - `PySide6`: LGPL-3.0-only OR GPL options. Preserve Qt notices and allow users to replace/inspect LGPL-covered libraries where applicable.
-- `pyvirtualcam`: package metadata/classifiers indicate GPLv2. Review compatibility with the AGPL-3.0 application before public binary distribution.
+- The candidate removes bundled GPLv2 `pyvirtualcam` and uses an OBS-derived queue under GPLv2-or-later, electing GPLv3 for combination. See [exact provenance, license and artifact evidence](LICENSES/OBS_QUEUE_PROVENANCE.md). Real Windows OBS and release-compliance checks remain required.
 - `cv2_enumerate_cameras`: package metadata includes GPL-3.0 text. GPL-3.0 can be compatible with AGPL-3.0, but include notices and source availability.
-- The CUDA build uses `onnxruntime-gpu`; the DirectML test build uses the mutually exclusive `onnxruntime-directml` package. TensorFlow, OpenCV, NumPy, PySide6, and either ONNX Runtime profile may bundle native DLLs with their own notices.
+- The CUDA build uses `onnxruntime-gpu`; the DirectML portable build uses the mutually exclusive `onnxruntime-directml` package. TensorFlow, OpenCV, NumPy, PySide6, and either ONNX Runtime profile may bundle native DLLs with their own notices.
 - The CUDA installer copies a reviewed set of CUDA 12/cuDNN 9 runtime DLLs
-  from the pinned PyTorch CUDA wheel. Preserve the PyTorch/NVIDIA licence and
+  from the pinned PyTorch CUDA wheel. Preserve the separate applicable NVIDIA redistribution terms and PyTorch licence and
   notice files in `LICENSES/THIRD_PARTY_LICENSES/torch-2.11.0_cu128/`; the
   NVIDIA display driver, CUDA Toolkit installer, and TensorRT system runtimes
   remain external prerequisites.
 - `ffmpeg` is required for video processing. This installer does not bundle ffmpeg. If a future build bundles ffmpeg, record the exact build source and whether it is LGPL or GPL configured.
 - Inno Setup is used as a release build tool and is not bundled as an application runtime dependency. Current JR Software pages request commercial users purchase a commercial license even though the Inno Setup License text permits broad use, including commercial applications. Confirm the publisher's Inno Setup licensing position before production/commercial distribution.
 
-Before publishing a binary release, review `LICENSES/BUNDLED_BINARY_OBLIGATIONS.md` and decide how the release will satisfy LGPL/GPL-family obligations for bundled native components, especially Qt for Python/PySide6, shiboken6, easydict, cv2_enumerate_cameras, and pyvirtualcam.
+Before publishing a binary release, review `LICENSES/BUNDLED_BINARY_OBLIGATIONS.md` and decide how the release will satisfy LGPL/GPL-family obligations for bundled native components, especially Qt for Python/PySide6, shiboken6, easydict, cv2_enumerate_cameras, and the OBS-derived writer. The DirectML proprietary DLL and NVIDIA CUDA/cuDNN runtime grant must be assessed separately from ORT/PyTorch licenses.
 
 ## Installer distribution
 
@@ -84,8 +84,8 @@ Uninstall removes application files and asks before deleting downloaded model fi
 
 ## Remaining legal risks
 
-- The `inswapper` model family has historical non-commercial/research-use notices from InsightFace. A GPL-3.0 label on a Hugging Face mirror may not be sufficient for commercial redistribution.
-- GPEN model mirrors are marked non-commercial/academic/educational and should not be bundled in a general-purpose release without permission.
+- InsightFace pretrained models are restricted to non-commercial research by upstream absent separately granted rights. A GPL-3.0 label on a Hugging Face mirror does not establish commercial permission.
+- GPEN model mirrors are marked non-commercial/academic/educational and should not be bundled without permission. First-use InsightFace face-analysis and optional OpenNSFW2 dependency-managed downloads remain outside the five-item consent catalogue; see the model audit.
 - A PyInstaller single application directory can make LGPL/GPL compliance harder to reason about. Keep third-party notices and preserve replaceability/source-offer paths for LGPL components.
 - Dependency metadata can be incomplete. Run a fresh dependency license scan immediately before each release.
 - The current snapshot has at least one `UNKNOWN` license metadata entry (`namex`) and several dependencies with long license text rather than normalized SPDX identifiers; inspect upstream notices before publishing.

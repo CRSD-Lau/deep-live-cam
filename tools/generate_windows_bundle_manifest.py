@@ -8,6 +8,11 @@ import datetime as _datetime
 import email.parser
 from pathlib import Path
 
+if __package__:
+    from .check_frozen_runtime_imports import CAMERA_ARCHIVE_MARKER, EXECUTABLES, camera_manifest_line, check, file_sha256
+else:
+    from check_frozen_runtime_imports import CAMERA_ARCHIVE_MARKER, EXECUTABLES, camera_manifest_line, check, file_sha256
+
 FORBIDDEN_MODEL_SUFFIXES = {".onnx", ".pth", ".safetensors"}
 NATIVE_SUFFIXES = {".dll", ".pyd", ".exe", ".lib", ".so"}
 DEV_ONLY_PATHS = (
@@ -45,7 +50,8 @@ REQUIRED_RELEASE_FILES = (
     "LICENSES/THIRD_PARTY_LICENSES/PySide6-6.11.1/METADATA",
     "LICENSES/THIRD_PARTY_LICENSES/PySide6-6.11.1/licenses/LicenseRef-Qt-Commercial.txt",
     "LICENSES/THIRD_PARTY_LICENSES/shiboken6-6.11.1/METADATA",
-    "LICENSES/THIRD_PARTY_LICENSES/pyvirtualcam-0.15.0/licenses/LICENSE",
+    "LICENSES/OBS_QUEUE_PROVENANCE.md",
+    "LICENSES/GPL-3.0.txt",
     "LICENSES/THIRD_PARTY_LICENSES/cv2_enumerate_cameras-1.1.15/LICENSE",
     "LICENSES/THIRD_PARTY_LICENSES/easydict-1.13/LICENSE",
 )
@@ -91,6 +97,11 @@ def native_summary(files: list[Path], root: Path) -> list[tuple[str, int, int]]:
 
 def generate(dist_dir: Path) -> str:
     dist_dir = dist_dir.resolve()
+    # Inspect actual frozen module tables, not just dependency metadata.
+    failures = check(dist_dir)
+    if failures:
+        raise RuntimeError("Frozen runtime exclusion check failed: " + "; ".join(failures))
+    archive_hashes = {name: file_sha256(dist_dir / name) for name in EXECUTABLES}
     now = _datetime.datetime.now(_datetime.timezone.utc).replace(microsecond=0).isoformat()
     dist_infos = sorted(dist_dir.rglob("*.dist-info"))
     packages = [read_metadata(path) for path in dist_infos]
@@ -124,6 +135,8 @@ def generate(dist_dir: Path) -> str:
         f"- Python package metadata directories: {len(packages)}",
         f"- Native/binary files: {len(native_files)}",
         f"- Forbidden model/checkpoint files found: {len(forbidden_models)}",
+        f"- {CAMERA_ARCHIVE_MARKER}",
+        *(camera_manifest_line(name, digest) for name, digest in archive_hashes.items()),
         f"- Dev-only sample/test payload paths found: {sum(1 for _, present in dev_only_status if present)}",
         "",
         "## Required Release Files",

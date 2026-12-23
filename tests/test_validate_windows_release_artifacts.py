@@ -1,8 +1,10 @@
 import zipfile
+import hashlib
 
 import pytest
 from pathlib import Path
 
+from tools import check_frozen_runtime_imports as frozen
 from tools import validate_windows_release_artifacts as validator
 
 
@@ -94,6 +96,8 @@ def write_release_assets(tmp_path):
         "COMPLIANCE.md",
         "THIRD_PARTY_NOTICES.md",
         "BUNDLED_BINARY_OBLIGATIONS.md",
+        "OBS_QUEUE_PROVENANCE.md",
+        "GPL-3.0.txt",
         "MODEL_LICENSE_AUDIT.md",
         "PYTHON_DEPENDENCIES.md",
         "PYTHON_DEPENDENCIES_DIRECTML.md",
@@ -164,6 +168,8 @@ def write_release_assets(tmp_path):
             "RELEASE_VERIFICATION.md",
             "THIRD_PARTY_NOTICES.md",
             "BUNDLED_BINARY_OBLIGATIONS.md",
+        "OBS_QUEUE_PROVENANCE.md",
+        "GPL-3.0.txt",
             "MODEL_LICENSE_AUDIT.md",
             "PYTHON_DEPENDENCIES.md",
             "PYTHON_DEPENDENCIES_DIRECTML.md",
@@ -210,6 +216,8 @@ def write_directml_portable(assets_dir, *, omit_entry=None, extra_entry=None):
         "CHANGELOG.md",
         "LICENSE",
         "_internal/sklearn/.libs/vcomp140.dll",
+        "LICENSES/OBS_QUEUE_PROVENANCE.md",
+        "LICENSES/GPL-3.0.txt",
         "LICENSES/THIRD_PARTY_LICENSES/pillow-13.0.0/licenses/LICENSE",
         "LICENSES/THIRD_PARTY_LICENSES/certifi-2026.10.23/licenses/LICENSE",
         "LICENSES/THIRD_PARTY_LICENSES/filelock-4.3.0/licenses/LICENSE",
@@ -220,6 +228,11 @@ def write_directml_portable(assets_dir, *, omit_entry=None, extra_entry=None):
                 archive.writestr(entry, "portable")
         if extra_entry:
             archive.writestr(extra_entry, "forbidden")
+        digest = hashlib.sha256(b"portable").hexdigest().upper()
+        archive.writestr("LICENSES/WINDOWS_BUNDLE_MANIFEST.md", "\n".join([
+            f"- {frozen.CAMERA_ARCHIVE_MARKER}",
+            *(frozen.camera_manifest_line(name, digest) for name in frozen.EXECUTABLES),
+        ]))
     write_file(
         Path(str(archive_path) + ".sha256"),
         f"{validator.sha256(archive_path)}  {archive_path.name}\n",
@@ -552,3 +565,12 @@ def test_validate_release_artifacts_rejects_stale_release_assets_source_ref(tmp_
     monkeypatch.chdir(tmp_path)
 
     assert validator.main(version_args("--require-git-ref-source", "--release-assets-dir", "build/windows/release-assets/2.1.7")) == 1
+
+
+def test_directml_portable_rejects_legacy_camera_native_file(tmp_path):
+    assets_dir = tmp_path / "assets"
+    assets_dir.mkdir()
+    write_directml_portable(assets_dir, extra_entry="_internal/pyvirtualcam/_native_windows_obs.pyd")
+    failures = []
+    validator._validate_directml_portable(assets_dir, "2.1.7", failures)
+    assert any("Forbidden legacy virtual-camera package path" in item for item in failures)

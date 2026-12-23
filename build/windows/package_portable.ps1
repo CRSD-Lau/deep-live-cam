@@ -69,12 +69,19 @@ try {
         "README.md",
         "CHANGELOG.md",
         "LICENSE",
+        "LICENSES/OBS_QUEUE_PROVENANCE.md",
+        "LICENSES/GPL-3.0.txt",
         "_internal/sklearn/.libs/vcomp140.dll"
     )
     foreach ($RequiredEntry in $RequiredEntries) {
         if ($EntryNames -notcontains $RequiredEntry) {
             throw "Portable archive is missing required entry: $RequiredEntry"
         }
+    }
+
+    $ForbiddenCameraEntries = @($EntryNames | Where-Object { $_ -match "(?i)(^|/)(pyvirtualcam($|[./-])|_native_windows_(obs|unity_capture)($|[./]))" })
+    if ($ForbiddenCameraEntries) {
+        throw "Portable archive contains forbidden legacy virtual-camera entries: $($ForbiddenCameraEntries -join ', ')"
     }
 
     $ForbiddenModelEntries = @(

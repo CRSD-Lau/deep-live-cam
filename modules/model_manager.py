@@ -34,7 +34,7 @@ MODEL_SPECS: tuple[ModelSpec, ...] = (
         url="https://huggingface.co/hacksider/deep-live-cam/resolve/main/inswapper_128.onnx",
         sha256="e4a3f08c753cb72d04e10aa0f7dbe3deebbf39567d4ead6dce08e98aa49e16af",
         source="hacksider/deep-live-cam on Hugging Face",
-        license_note="GPL-3.0 is declared on the Hugging Face repository; InsightFace model use may carry non-commercial research restrictions.",
+        license_note="The Hugging Face mirror is labeled GPL-3.0; InsightFace pretrained models are restricted to non-commercial research unless separately licensed. The mirror label does not grant commercial-use or redistribution rights.",
         required=True,
     ),
     ModelSpec(
@@ -42,7 +42,7 @@ MODEL_SPECS: tuple[ModelSpec, ...] = (
         url="https://huggingface.co/hacksider/deep-live-cam/resolve/main/inswapper_128_fp16.onnx",
         sha256="6d51a9278a1f650cffefc18ba53f38bf2769bf4bbff89267822cf72945f8a38b",
         source="hacksider/deep-live-cam on Hugging Face",
-        license_note="GPL-3.0 is declared on the Hugging Face repository; InsightFace model use may carry non-commercial research restrictions.",
+        license_note="The Hugging Face mirror is labeled GPL-3.0; InsightFace pretrained models are restricted to non-commercial research unless separately licensed. The mirror label does not grant commercial-use or redistribution rights.",
     ),
     ModelSpec(
         file_name="GPEN-BFR-256.onnx",

@@ -85,6 +85,11 @@ if ($LASTEXITCODE -ne 0) {
     throw "Runtime licence staging failed with exit code $LASTEXITCODE."
 }
 
+& $LicensePython tools\check_frozen_runtime_imports.py --repo-root $RepoRoot --dist $DistDir
+if ($LASTEXITCODE -ne 0) {
+    throw "Frozen runtime virtual-camera exclusion check failed."
+}
+
 & $LicensePython tools\generate_windows_bundle_manifest.py --dist $DistDir --output LICENSES\WINDOWS_BUNDLE_MANIFEST.md
 if ($LASTEXITCODE -ne 0) {
     throw "Windows bundle manifest generation failed with exit code $LASTEXITCODE."

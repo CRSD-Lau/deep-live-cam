@@ -42,6 +42,9 @@ function Invoke-Checked {
 
 Set-Location $RepoRoot
 
+# Reject a reintroduced dependency before installing anything.
+Invoke-Checked $Python @("tools\check_frozen_runtime_imports.py", "--repo-root", $RepoRoot)
+
 if ($UseExistingVenv -and -not (Test-Path -LiteralPath $PythonExe)) {
     throw "-UseExistingVenv was requested, but the expected environment does not exist: $PythonExe"
 }
@@ -109,6 +112,7 @@ finally {
 }
 
 Invoke-Checked $PythonExe @("tools\prune_windows_dist.py", "--dist", $DistDir)
+Invoke-Checked $PythonExe @("tools\check_frozen_runtime_imports.py", "--dist", $DistDir)
 
 $OnnxRuntimePackage = if ($IsDirectML) { "onnxruntime-directml" } else { "onnxruntime-gpu" }
 $DependencyLicenseSnapshot = if ($IsDirectML) {

@@ -82,7 +82,6 @@ datas += existing_datas(
 hiddenimports = []
 hiddenimports += collect_submodules("insightface")
 hiddenimports += collect_submodules("modules.processors.frame")
-hiddenimports += collect_submodules("pyvirtualcam")
 hiddenimports += [
     "onnxruntime.capi.onnxruntime_pybind11_state",
     "pygrabber.dshow_graph",
@@ -111,6 +110,7 @@ a = Analysis(
         "IPython",
         "jupyter",
         "pip",
+        "pyvirtualcam",  # Incompatible former camera dependency; never freeze.
         "torch",
         "torchvision",
         "torchaudio",

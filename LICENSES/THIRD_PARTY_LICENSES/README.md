@@ -6,6 +6,8 @@ It collects high-attention license, notice, and package metadata files that PyIn
 > [!IMPORTANT]
 > Regenerate this folder before each Windows release candidate, then review the diff before publishing.
 
+> The legacy pyvirtualcam package and its notices are retained in the v2.2.6 source tag; it must not appear in the next runtime inventory. Regenerate this list for each profile.
+
 ## Included Packages
 
 - `tensorflow` `2.19.1`
@@ -18,7 +20,6 @@ It collects high-attention license, notice, and package metadata files that PyIn
 - `PySide6_Addons` `6.11.1`
 - `PySide6_Essentials` `6.11.1`
 - `shiboken6` `6.11.1`
-- `pyvirtualcam` `0.15.0`
 - `cv2_enumerate_cameras` `1.1.15`
 - `easydict` `1.13`
 

@@ -111,7 +111,8 @@ $RequiredEntries = @(
     "LICENSES/THIRD_PARTY_LICENSES/PySide6-6.11.1/METADATA",
     "LICENSES/THIRD_PARTY_LICENSES/PySide6-6.11.1/licenses/LicenseRef-Qt-Commercial.txt",
     "LICENSES/THIRD_PARTY_LICENSES/shiboken6-6.11.1/METADATA",
-    "LICENSES/THIRD_PARTY_LICENSES/pyvirtualcam-0.15.0/licenses/LICENSE",
+    "LICENSES/OBS_QUEUE_PROVENANCE.md",
+    "LICENSES/GPL-3.0.txt",
     "LICENSES/THIRD_PARTY_LICENSES/cv2_enumerate_cameras-1.1.15/LICENSE",
     "LICENSES/THIRD_PARTY_LICENSES/easydict-1.13/LICENSE",
     ".github/dependabot.yml",
@@ -171,6 +172,8 @@ $RequiredEntries = @(
     "modules/model_manager.py",
     "modules/paths.py",
     "modules/ui.py",
+    "runtime/obs_queue.py",
+    "runtime/virtual_cam.py",
     "modules/utilities.py",
     "modules/processors/frame/_onnx_enhancer.py",
     "modules/processors/frame/core.py",
@@ -183,6 +186,7 @@ $RequiredEntries = @(
     "tests/test_dependency_locks.py",
     "tests/test_stage_runtime_licenses.py",
     "tests/test_frozen_runtime_imports.py",
+    "tests/test_obs_queue.py",
     "tests/test_execution_providers.py",
     "tests/test_model_manager.py",
     "tests/test_validate_windows_release_artifacts.py",
@@ -346,6 +350,9 @@ try {
     $ManifestText = Get-Content -LiteralPath $GeneratedManifest -Raw
     if ($ManifestText -notmatch "Forbidden model/checkpoint files found: 0") {
         throw "Generated Windows bundle manifest does not record a clean forbidden model/checkpoint scan."
+    }
+    if ($ManifestText -notmatch "Legacy pyvirtualcam package and native backend scan: PASS") {
+        throw "Generated Windows bundle manifest does not record a successful legacy virtual-camera archive scan."
     }
 
     $ForbiddenEntries = @(

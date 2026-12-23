@@ -1,9 +1,10 @@
-"""Nonblocking pyvirtualcam output for the live preview pipeline."""
+"""Nonblocking OBS Virtual Camera output for the live preview pipeline."""
 
 from __future__ import annotations
 
 import queue
 import threading
+import time
 from dataclasses import dataclass
 from typing import Callable, Optional
 
@@ -102,23 +103,13 @@ class VirtualCameraSink:
 
     def _run(self) -> None:
         try:
-            import pyvirtualcam
-        except ImportError:
-            self._failed_event.set()
-            self._log(
-                "Virtual camera output requires pyvirtualcam. "
-                "Install it with: pip install pyvirtualcam==0.15.0"
-            )
-            return
+            from runtime.obs_queue import ObsVirtualCamera
 
-        device = self.config.name or None
-        try:
-            with pyvirtualcam.Camera(
+            with ObsVirtualCamera(
                 width=self.config.width,
                 height=self.config.height,
                 fps=self.config.fps,
-                fmt=pyvirtualcam.PixelFormat.BGR,
-                device=device,
+                device=self.config.name,
             ) as cam:
                 self._ready_event.set()
                 self._log(
@@ -127,33 +118,43 @@ class VirtualCameraSink:
                     f"backend={cam.backend})"
                 )
                 latest_frame: np.ndarray | None = None
+                latest_nv12: bytes | None = None
+                deadline = time.monotonic()
+                interval = 1.0 / self.config.fps
                 while not self._stop_event.is_set():
-                    latest_frame = self._next_frame(latest_frame)
-                    if latest_frame is None:
+                    frame, new_frame = self._next_frame(latest_frame)
+                    if frame is None:
                         continue
 
-                    cam.send(latest_frame)
-                    cam.sleep_until_next_frame()
+                    if new_frame or latest_nv12 is None:
+                        latest_frame = frame
+                        latest_nv12 = cam.prepare(frame)
+                    if self._stop_event.is_set():
+                        break
+                    cam.send_nv12(latest_nv12)
+                    now = time.monotonic()
+                    deadline += interval
+                    if deadline <= now:
+                        deadline = now + interval
+                    self._stop_event.wait(deadline - now)
         except Exception as exc:
             self._failed_event.set()
             self._log(
-                "Virtual camera output failed. Make sure OBS or another "
-                "supported virtual camera is installed and not already in use. "
+                "Virtual camera output failed. Make sure OBS Virtual Camera "
+                "is installed and not already in use. Preview and Render remain "
+                "available; OBS Window Capture is an alternative. "
                 f"Details: {exc}"
             )
 
-    def _next_frame(self, latest_frame: np.ndarray | None) -> np.ndarray | None:
-        if latest_frame is None:
-            try:
-                return self._prepare_frame(self._queue.get(timeout=0.1))
-            except queue.Empty:
-                return None
-
-        while True:
-            try:
-                latest_frame = self._prepare_frame(self._queue.get_nowait())
-            except queue.Empty:
-                return latest_frame
+    def _next_frame(
+        self, latest_frame: np.ndarray | None,
+    ) -> tuple[np.ndarray | None, bool]:
+        try:
+            frame = (self._queue.get(timeout=0.1) if latest_frame is None
+                     else self._queue.get_nowait())
+            return self._prepare_frame(frame), True
+        except queue.Empty:
+            return latest_frame, False
 
     def _prepare_frame(self, frame: np.ndarray) -> np.ndarray:
         if frame.shape[1] != self.config.width or frame.shape[0] != self.config.height:
