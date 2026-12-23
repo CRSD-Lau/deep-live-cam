@@ -76,7 +76,7 @@ check output, and `desktop-launch.log`.
 
 ## Build from source
 
-Create the isolated DirectML environment:
+Create the isolated DirectML environment with Visual Studio 2022 C++ Build Tools and a Windows SDK available. Setup builds the native OBS atomic helper for source development. The portable ZIP already includes the helper; its users do not need a compiler.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\setup_directml.ps1

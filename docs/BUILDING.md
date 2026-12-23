@@ -7,6 +7,7 @@ Deep Live Cam Studio supports Python 3.11 on 64-bit Windows. CUDA and DirectML u
 - Windows 10 22H2, Windows 11 23H2, or newer
 - CPython 3.11.9
 - Git
+- Visual Studio 2022 Build Tools with Desktop development with C++ and a Windows SDK (source development/builds only; packaged applications include the OBS native atomic helper)
 - Current GPU drivers
 - `ffmpeg` and `ffprobe` for video and audio workflows
 - Inno Setup 6 only when packaging the installer
@@ -15,7 +16,8 @@ Deep Live Cam Studio supports Python 3.11 on 64-bit Windows. CUDA and DirectML u
 
 ```powershell
 py -3.11 -m venv venv
-venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-build-windows.txt
+venv\Scripts\python.exe tools\build_obs_atomic.py
 venv\Scripts\python.exe -m pip install --no-deps -r requirements-build-windows-cuda.txt
 venv\Scripts\python.exe tools\check_cuda_provider.py --execution-provider cuda --strict
 venv\Scripts\python.exe run.py --execution-provider cuda
@@ -34,13 +36,16 @@ powershell -ExecutionPolicy Bypass -File tools\setup_directml.ps1
 .venv-directml\Scripts\python.exe run.py --execution-provider directml --directml-device-id 0
 ```
 
+The DirectML setup helper builds the native OBS atomic extension after installing the locked dependencies. If you change the C source, run `.venv-directml\Scripts\python.exe tools\build_obs_atomic.py` again before testing. No compiler or separate installation is needed for packaged users.
+
 Strict verification succeeds only when an actual ONNX session activates `DmlExecutionProvider`. CPU fallback is not accepted as DirectML validation.
 
 ## Tests and Static Checks
 
-Run these checks from the matching development environment:
+Run these checks from the matching development environment after building the native OBS atomic helper:
 
 ```powershell
+python tools/build_obs_atomic.py
 python -m pytest -q
 python -m pip_audit -r requirements-locks\windows-cuda-py311.lock --progress-spinner off
 python -m pip_audit -r requirements-locks\windows-directml-py311.lock --progress-spinner off

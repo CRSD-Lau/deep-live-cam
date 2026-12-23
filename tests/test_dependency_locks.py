@@ -113,3 +113,16 @@ def test_workflows_pin_python_and_validate_maintained_locks():
     ):
         assert f"dependency-name: {managed_dependency}" in dependabot
     assert "dependency-name: pip" in dependabot
+
+
+def test_native_atomic_helper_is_built_after_locked_install_and_before_freeze_and_tests():
+    ci = read(".github/workflows/ci.yml")
+    build = read("build/windows/build_windows.ps1")
+    directml_setup = read("tools/setup_directml.ps1")
+    spec = read("build/windows/deep_live_cam_studio.spec")
+    assert ci.index("pip install --require-hashes") < ci.index("python tools/build_obs_atomic.py") < ci.index("python -m pytest")
+    assert build.index('"--require-hashes"') < build.index("tools\\build_obs_atomic.py") < build.index('"-m", "pyinstaller"')
+    assert directml_setup.index('"--require-hashes"') < directml_setup.index("tools\\build_obs_atomic.py") < directml_setup.index("tools\\check_cuda_provider.py")
+    assert '"runtime._obs_atomic"' in spec
+    assert "_obs_atomic.cp311-win_amd64.pyd" in spec
+    assert '[(str(obs_atomic_helper), "runtime")]' in spec

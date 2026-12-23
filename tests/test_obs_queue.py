@@ -1,6 +1,9 @@
 """Synthetic queue tests; no physical camera, model, virtual device or OBS required."""
 
+import ctypes
+import json
 import mmap
+import subprocess
 import struct
 import sys
 import time
@@ -204,3 +207,57 @@ def test_real_win32_mapping_with_independent_reader_and_collision():
     # No handle remains after independent reader closes; restart is safe.
     replacement = obs_queue.Win32Mapping(name, layout.size)
     replacement.close()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Requires compiled Windows atomic bridge")
+def test_exchange_u32_previous_value_alignment_and_bounds():
+    from runtime import _obs_atomic
+
+    value = ctypes.c_uint32(0x80000000)
+    assert _obs_atomic.exchange_u32(value, 0xffffffff) == 0x80000000
+    assert value.value == 0xffffffff
+    assert _obs_atomic.exchange_u32(value, 0) == 0xffffffff
+    assert value.value == 0
+    with pytest.raises(OverflowError):
+        _obs_atomic.exchange_u32(value, -1)
+    with pytest.raises(OverflowError):
+        _obs_atomic.exchange_u32(value, 0x100000000)
+    with pytest.raises((BufferError, TypeError)):
+        _obs_atomic.exchange_u32(b"abcd", 1)
+    with pytest.raises(ValueError, match="aligned writable four-byte"):
+        _obs_atomic.exchange_u32(bytearray(3), 1)
+    aligned = (ctypes.c_uint32 * 2)()
+    misaligned = memoryview(aligned).cast("B")[1:5]
+    with pytest.raises(ValueError, match="aligned writable four-byte"):
+        _obs_atomic.exchange_u32(misaligned, 1)
+    assert value.value == 0
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Requires native Windows named mappings")
+def test_native_mapping_frame_visible_to_separate_process():
+    """OBS-equivalent external reader, with a unique synthetic mapping only."""
+    name = "DlcSyntheticQueue-" + uuid.uuid4().hex
+    layout = obs_queue.QueueLayout(8, 4, 30)
+    writer = obs_queue.ObsFrameWriter(layout, obs_queue.Win32Mapping(name, layout.size))
+    frame = bytes(range(layout.frame_bytes))
+    try:
+        for seq in range(1, 5):
+            writer.send(frame, seq * 1000)
+        # Independently load the public OBS ABI with the standard library.
+        # Child interprets header, slot and bytes without importing our writer.
+        code = """
+import json, mmap, struct, sys
+with mmap.mmap(-1, int(sys.argv[2]), tagname=sys.argv[1], access=mmap.ACCESS_READ) as reader:
+    write, read, state, a, b, c, kind, width, height = struct.unpack_from("<9I", reader)
+    slot = [a, b, c][read % 3]
+    timestamp, = struct.unpack_from("<Q", reader, slot)
+    payload = bytes(reader[slot + 32:slot + 32 + width * height * 3 // 2])
+    print(json.dumps([write, read, state, kind, width, height, timestamp, payload.hex()]))
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", code, name, str(layout.size)],
+            capture_output=True, text=True, check=True, timeout=15,
+        )
+        assert json.loads(result.stdout) == [4, 4, 2, 0, 8, 4, 4000, frame.hex()]
+    finally:
+        writer.close()

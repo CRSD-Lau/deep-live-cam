@@ -54,7 +54,7 @@ def fixture_repository(tmp_path, directml, separator="/"):
         portable.parent.mkdir()
         with zipfile.ZipFile(portable, "w") as archive:
             for entry in ("DeepLiveCamStudio.exe", "DeepLiveCamStudioCLI.exe", "README.md", "CHANGELOG.md",
-                          "LICENSE", "_internal/sklearn/.libs/vcomp140.dll",
+                          "LICENSE", "_internal/sklearn/.libs/vcomp140.dll", frozen.ATOMIC_HELPER_PATH,
                           "LICENSES/OBS_QUEUE_PROVENANCE.md", "LICENSES/GPL-3.0.txt",
                           "LICENSES/THIRD_PARTY_LICENSES/pillow-13.0.0/licenses/LICENSE",
                           "LICENSES/THIRD_PARTY_LICENSES/certifi-2026.10.23/licenses/LICENSE",
@@ -67,7 +67,7 @@ def fixture_repository(tmp_path, directml, separator="/"):
             info.filename = info.filename.replace("/", separator)
             archive.writestr(info, "\n".join([
                 f"- {frozen.CAMERA_ARCHIVE_MARKER}",
-                *(frozen.camera_manifest_line(name, digest) for name in frozen.EXECUTABLES),
+                *(frozen.camera_manifest_line(name, digest) for name in frozen.CAMERA_PAYLOAD_FILES),
             ]))
             info = zipfile.ZipInfo("LICENSES/PYTHON_DEPENDENCIES_DIRECTML.md")
             info.filename = info.filename.replace("/", separator)

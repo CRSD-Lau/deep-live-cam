@@ -14,6 +14,9 @@ from pathlib import Path
 FORBIDDEN_PACKAGES = ("pip", "torch", "torchvision", "torchaudio", "pyvirtualcam")
 CAMERA_ARCHIVE_MARKER = "Legacy pyvirtualcam package and native backend scan: PASS"
 EXECUTABLES = ("DeepLiveCamStudio.exe", "DeepLiveCamStudioCLI.exe")
+ATOMIC_HELPER_PATH = "_internal/runtime/_obs_atomic.cp311-win_amd64.pyd"
+CAMERA_PAYLOAD_FILES = (*EXECUTABLES, ATOMIC_HELPER_PATH)
+ATOMIC_SOURCE_ENTRIES = ("runtime/obs_atomic.c", "tools/build_obs_atomic.py")
 LOCK_PATHS = (
     "requirements.txt",
     "requirements-directml.txt",
@@ -86,6 +89,13 @@ def source_archive_camera_failures(path: Path, app_version: str) -> list[str]:
     with zipfile.ZipFile(path) as archive:
         names = archive.namelist()
         failures = camera_path_failures(names)
+        for name in names:
+            basename = name.lower().replace("\\", "/").rsplit("/", 1)[-1]
+            if basename.startswith("_obs_atomic") and basename.endswith(".pyd"):
+                failures.append(f"Generated native OBS helper must not be in the source archive: {name}")
+        for relative in ATOMIC_SOURCE_ENTRIES:
+            if names.count(prefix + relative) != 1:
+                failures.append(f"Missing or ambiguous OBS atomic helper source: {relative}")
         for relative in LOCK_PATHS:
             entry = prefix + relative
             if names.count(entry) != 1:
@@ -104,17 +114,19 @@ def file_sha256(path: Path) -> str:
 
 
 def camera_manifest_line(filename: str, digest: str) -> str:
-    return f"- Frozen archive SHA-256 (`{filename}`): `{digest.upper()}`"
+    description = "Native OBS atomic helper SHA-256" if filename == ATOMIC_HELPER_PATH else "Frozen archive SHA-256"
+    return f"- {description} (`{filename}`): `{digest.upper()}`"
 
 
-def camera_manifest_failures(text: str, executable_hashes: dict[str, str]) -> list[str]:
+def camera_manifest_failures(text: str, payload_hashes: dict[str, str]) -> list[str]:
     failures = []
     if f"- {CAMERA_ARCHIVE_MARKER}" not in text.splitlines():
         failures.append("Missing successful legacy virtual-camera archive scan in bundle manifest")
-    for filename in EXECUTABLES:
-        digest = executable_hashes.get(filename)
+    for filename in CAMERA_PAYLOAD_FILES:
+        digest = payload_hashes.get(filename)
         if not digest or camera_manifest_line(filename, digest) not in text.splitlines():
-            failures.append(f"Missing or stale frozen archive SHA-256 evidence: {filename}")
+            description = "native OBS atomic helper" if filename == ATOMIC_HELPER_PATH else "frozen archive"
+            failures.append(f"Missing or stale {description} SHA-256 evidence: {filename}")
     return failures
 
 
@@ -129,6 +141,8 @@ def check(dist: Path, reader_type=None) -> list[str]:
         if package != "pyvirtualcam" and (dist / "_internal" / package).exists():
             failures.append(f"External runtime contains forbidden package: {package}")
     failures.extend(camera_path_failures(path.relative_to(dist).as_posix() for path in dist.rglob("*")))
+    if not (dist / ATOMIC_HELPER_PATH).is_file():
+        failures.append(f"Frozen runtime missing native OBS atomic helper: {ATOMIC_HELPER_PATH}")
     for filename in EXECUTABLES:
         archive = reader_type(str(dist / filename))
         for entry in getattr(archive, "toc", {}):
@@ -162,7 +176,7 @@ def main() -> int:
     if args.repo_root:
         print("Maintained runtime manifests and locks exclude pyvirtualcam.")
     if args.dist:
-        print("Both executable archives exclude pip, Torch Python packages and pyvirtualcam, and include the OBS queue producer.")
+        print("Both executable archives exclude pip, Torch Python packages and pyvirtualcam, and include the OBS queue producer and native atomic helper.")
     return 0
 
 

@@ -216,6 +216,7 @@ def write_directml_portable(assets_dir, *, omit_entry=None, extra_entry=None):
         "CHANGELOG.md",
         "LICENSE",
         "_internal/sklearn/.libs/vcomp140.dll",
+        frozen.ATOMIC_HELPER_PATH,
         "LICENSES/OBS_QUEUE_PROVENANCE.md",
         "LICENSES/GPL-3.0.txt",
         "LICENSES/THIRD_PARTY_LICENSES/pillow-13.0.0/licenses/LICENSE",
@@ -231,7 +232,7 @@ def write_directml_portable(assets_dir, *, omit_entry=None, extra_entry=None):
         digest = hashlib.sha256(b"portable").hexdigest().upper()
         archive.writestr("LICENSES/WINDOWS_BUNDLE_MANIFEST.md", "\n".join([
             f"- {frozen.CAMERA_ARCHIVE_MARKER}",
-            *(frozen.camera_manifest_line(name, digest) for name in frozen.EXECUTABLES),
+            *(frozen.camera_manifest_line(name, digest) for name in frozen.CAMERA_PAYLOAD_FILES),
         ]))
     write_file(
         Path(str(archive_path) + ".sha256"),
@@ -574,3 +575,12 @@ def test_directml_portable_rejects_legacy_camera_native_file(tmp_path):
     failures = []
     validator._validate_directml_portable(assets_dir, "2.1.7", failures)
     assert any("Forbidden legacy virtual-camera package path" in item for item in failures)
+
+
+def test_directml_portable_requires_the_native_atomic_helper(tmp_path):
+    assets_dir = tmp_path / "assets"
+    assets_dir.mkdir()
+    write_directml_portable(assets_dir, omit_entry=frozen.ATOMIC_HELPER_PATH)
+    failures = []
+    validator._validate_directml_portable(assets_dir, "2.1.7", failures)
+    assert any(frozen.ATOMIC_HELPER_PATH in item for item in failures)

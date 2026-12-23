@@ -71,6 +71,7 @@ try {
         "LICENSE",
         "LICENSES/OBS_QUEUE_PROVENANCE.md",
         "LICENSES/GPL-3.0.txt",
+        "_internal/runtime/_obs_atomic.cp311-win_amd64.pyd",
         "_internal/sklearn/.libs/vcomp140.dll"
     )
     foreach ($RequiredEntry in $RequiredEntries) {

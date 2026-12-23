@@ -167,6 +167,7 @@ try {
 $RequiredFiles = @(
     "DeepLiveCamStudio.exe",
     "DeepLiveCamStudioCLI.exe",
+    "_internal\runtime\_obs_atomic.cp311-win_amd64.pyd",
     "README.md",
     "LICENSE",
     "Logo.png",

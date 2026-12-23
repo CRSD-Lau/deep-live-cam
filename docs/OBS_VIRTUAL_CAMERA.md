@@ -1,18 +1,21 @@
 # OBS Virtual Camera on Windows
 
 This guide covers the Windows-first live workflow for Deep-Live-Cam with OBS,
-OBS Virtual Camera, and the CUDA/DirectML profiles. Direct output uses the Windows OBS queue writer; no pyvirtualcam package or additional driver is required in this candidate. See the [source and license provenance](../LICENSES/OBS_QUEUE_PROVENANCE.md).
+OBS Virtual Camera, and the CUDA/DirectML profiles. Direct output uses the Windows OBS queue writer and a small compiled atomic helper included in both packaged profiles; no pyvirtualcam package or additional driver is required in this candidate. See the [source and license provenance](../LICENSES/OBS_QUEUE_PROVENANCE.md).
 
 ## Install
 
-1. Install Python 3.11, Git, FFmpeg, Visual Studio 2022 Runtime, OBS Studio,
-   and a current NVIDIA driver.
+For source checkouts only:
+
+1. Install Python 3.11, Git, FFmpeg, Visual Studio 2022 Build Tools (Desktop development with C++ and a Windows SDK), OBS Studio,
+   and a current GPU driver. The compiler is for building the native helper from source, not for users of the packaged app.
 2. Create and activate a virtual environment:
 
 ```bash
 python -m venv venv
 venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-build-windows.txt
+python tools/build_obs_atomic.py
 pip install -U torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128
 ```
 
@@ -22,7 +25,9 @@ pip install -U torch torchvision torchaudio --index-url https://download.pytorch
 python run.py --download-models
 ```
 
-Installed Windows builds provide the same flow through:
+For DirectML source development use the separate environment in [BUILDING.md](BUILDING.md); its setup helper builds the same extension.
+
+Installed Windows builds already include the extension and provide the model-download flow through:
 
 ```bash
 DeepLiveCamStudioCLI.exe --download-models

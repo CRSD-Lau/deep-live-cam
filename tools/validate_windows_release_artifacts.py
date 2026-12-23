@@ -10,9 +10,9 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 if __package__:
-    from .check_frozen_runtime_imports import EXECUTABLES, camera_manifest_failures, camera_path_failures, source_archive_camera_failures
+    from .check_frozen_runtime_imports import ATOMIC_HELPER_PATH, CAMERA_PAYLOAD_FILES, camera_manifest_failures, camera_path_failures, source_archive_camera_failures
 else:
-    from check_frozen_runtime_imports import EXECUTABLES, camera_manifest_failures, camera_path_failures, source_archive_camera_failures
+    from check_frozen_runtime_imports import ATOMIC_HELPER_PATH, CAMERA_PAYLOAD_FILES, camera_manifest_failures, camera_path_failures, source_archive_camera_failures
 
 
 FORBIDDEN_SUFFIXES = {".onnx", ".pth", ".safetensors"}
@@ -89,6 +89,7 @@ REQUIRED_SOURCE_ENTRIES = (
     "build/windows/test_legacy_installer.iss",
     "tools/check_cuda_provider.py",
     "tools/check_obs_virtualcam.py",
+    "tools/build_obs_atomic.py",
     "tools/check_windows_release_cutover.py",
     "tools/collect_third_party_license_files.py",
     "tools/stage_runtime_licenses.py",
@@ -123,6 +124,7 @@ REQUIRED_SOURCE_ENTRIES = (
     "modules/paths.py",
     "modules/ui.py",
     "runtime/obs_queue.py",
+    "runtime/obs_atomic.c",
     "runtime/virtual_cam.py",
     "modules/utilities.py",
     "modules/processors/frame/_onnx_enhancer.py",
@@ -305,6 +307,7 @@ def _validate_directml_portable(
         "CHANGELOG.md",
         "LICENSE",
         "_internal/sklearn/.libs/vcomp140.dll",
+        ATOMIC_HELPER_PATH,
         "LICENSES/OBS_QUEUE_PROVENANCE.md",
         "LICENSES/GPL-3.0.txt",
         "LICENSES/WINDOWS_BUNDLE_MANIFEST.md",
@@ -326,7 +329,7 @@ def _validate_directml_portable(
             if manifest_entry is not None:
                 manifest_text = archive.read(manifest_entry).decode("utf-8-sig")
                 hashes = {}
-                for filename in EXECUTABLES:
+                for filename in CAMERA_PAYLOAD_FILES:
                     if filename in entries:
                         executable_digest = hashlib.sha256()
                         with archive.open(entries[filename]) as handle:

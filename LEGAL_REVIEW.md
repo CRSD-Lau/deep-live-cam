@@ -24,7 +24,7 @@ The archived [2.2.4 attestation](docs/release-evidence/v2.2.4/final-attestations
 
 ## Blocking review items from issue #134 (2026-12-23)
 
-- [ ] Confirm the file provenance and GPLv3 election for the OBS-derived writer in [OBS queue provenance](LICENSES/OBS_QUEUE_PROVENANCE.md), including exact packaged source and notices. Do not mark PASS solely because the old package has been removed from a lock.
+- [ ] Confirm the file provenance and GPLv3 election for the OBS-derived writer in [OBS queue provenance](LICENSES/OBS_QUEUE_PROVENANCE.md), including exact packaged source and notices, and corresponding source/build instructions for the project-owned compiled Windows atomic bridge. Do not mark PASS solely because the old package has been removed from a lock.
 - [ ] Produce fresh CUDA and DirectML artifacts and verify both GUI/CLI archives and external runtime trees exclude all legacy pyvirtualcam code and model/cache weights; record exact hashes and preserve rollback. Confirm real OBS receiver and hardware verification separately.
 - [ ] Provide exact corresponding source and notices for copyleft dependencies, complete Qt/PySide/Shiboken source availability, chosen legal option and tested LGPL replacement/relink route where applicable.
 - [ ] Verify vendor redistribution grants and full native notices for the exact CUDA/cuDNN and DirectML runtimes, including their proprietary-library boundaries. The DirectML 1.15.4 and ORT third-party notices require attention in the previous artifact. See [binary obligations](LICENSES/BUNDLED_BINARY_OBLIGATIONS.md).

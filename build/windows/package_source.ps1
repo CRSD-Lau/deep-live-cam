@@ -139,6 +139,7 @@ $RequiredEntries = @(
     "build/windows/test_legacy_installer.iss",
     "tools/check_cuda_provider.py",
     "tools/check_obs_virtualcam.py",
+    "tools/build_obs_atomic.py",
     "tools/check_windows_release_cutover.py",
     "tools/collect_third_party_license_files.py",
     "tools/stage_runtime_licenses.py",
@@ -173,6 +174,7 @@ $RequiredEntries = @(
     "modules/paths.py",
     "modules/ui.py",
     "runtime/obs_queue.py",
+    "runtime/obs_atomic.c",
     "runtime/virtual_cam.py",
     "modules/utilities.py",
     "modules/processors/frame/_onnx_enhancer.py",
@@ -241,7 +243,7 @@ if ($FromWorkingTree) {
         "venv",
         "__pycache__",
         "dist",
-        "runtime"
+        ".obs-atomic-build"
     )
     $ExcludedRelativePrefixes = @(
         "build/windows/installer",
@@ -259,6 +261,7 @@ if ($FromWorkingTree) {
                 -not $HasExcludedDirectory -and
                     -not $HasForbiddenDirectory -and
                     -not $HasExcludedPrefix -and
+                    ($Relative -notmatch "(?i)(^|/)_obs_atomic[^/]*\.pyd$") -and
                     ($ForbiddenSourceSuffixes -notcontains $_.Extension.ToLowerInvariant())
             }
     )
@@ -353,6 +356,11 @@ try {
     }
     if ($ManifestText -notmatch "Legacy pyvirtualcam package and native backend scan: PASS") {
         throw "Generated Windows bundle manifest does not record a successful legacy virtual-camera archive scan."
+    }
+
+    $CompiledCameraEntries = @($EntryNames | Where-Object { $_ -match "(?i)(^|/)_obs_atomic[^/]*\.pyd$" })
+    if ($CompiledCameraEntries) {
+        throw "Corresponding-source archive contains compiled OBS atomic helper output."
     }
 
     $ForbiddenEntries = @(

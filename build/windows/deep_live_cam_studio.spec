@@ -9,6 +9,9 @@ from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 ROOT = Path(SPECPATH).parents[1]
 ACCELERATOR = os.environ.get("DLC_BUILD_ACCELERATOR", "cuda").lower()
 BUNDLE_NAME = os.environ.get("DLC_BUNDLE_NAME", "DeepLiveCamStudio")
+OBS_ATOMIC_HELPER = ROOT / "runtime" / "_obs_atomic.cp311-win_amd64.pyd"
+if not OBS_ATOMIC_HELPER.is_file():
+    raise RuntimeError("Build the native OBS atomic helper with tools/build_obs_atomic.py before freezing.")
 
 
 def existing_datas(paths):
@@ -85,6 +88,7 @@ hiddenimports += collect_submodules("modules.processors.frame")
 hiddenimports += [
     "onnxruntime.capi.onnxruntime_pybind11_state",
     "pygrabber.dshow_graph",
+    "runtime._obs_atomic",
     "PIL._avif",
     "PIL._webp",
     "PySide6.QtCore",
@@ -97,7 +101,7 @@ block_cipher = None
 a = Analysis(
     [str(ROOT / "DeepLiveCamStudio.pyw")],
     pathex=[str(ROOT)],
-    binaries=cuda_runtime_binaries(),
+    binaries=cuda_runtime_binaries() + [(str(OBS_ATOMIC_HELPER), "runtime")],
     datas=datas,
     hiddenimports=hiddenimports,
     hookspath=[],

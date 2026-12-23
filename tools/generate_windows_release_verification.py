@@ -12,7 +12,7 @@ from pathlib import Path
 
 if __package__:
     from .check_frozen_runtime_imports import (
-        EXECUTABLES, camera_manifest_failures, camera_path_failures, file_sha256,
+        ATOMIC_HELPER_PATH, CAMERA_PAYLOAD_FILES, camera_manifest_failures, camera_path_failures, file_sha256,
         source_archive_camera_failures, source_camera_failures,
     )
     from .summarize_manual_release_gates import (
@@ -20,7 +20,7 @@ if __package__:
     )
 else:
     from check_frozen_runtime_imports import (
-        EXECUTABLES, camera_manifest_failures, camera_path_failures, file_sha256,
+        ATOMIC_HELPER_PATH, CAMERA_PAYLOAD_FILES, camera_manifest_failures, camera_path_failures, file_sha256,
         source_archive_camera_failures, source_camera_failures,
     )
     from summarize_manual_release_gates import (
@@ -47,6 +47,7 @@ MANUAL_GATE_EVIDENCE = {
 
 
 REQUIRED_DIST_FILES = (
+    ATOMIC_HELPER_PATH,
     "Logo.png",
     "README.md",
     "CHANGELOG.md",
@@ -464,7 +465,7 @@ def _manual_gate_check(context: VerificationContext, gate: str) -> CheckResult:
 
 def evaluate_release_checks(context: VerificationContext) -> tuple[CheckResult, ...]:
     manifest_text = read_text(context.manifest)
-    hashes = {name: file_sha256(context.dist_dir / name) for name in EXECUTABLES
+    hashes = {name: file_sha256(context.dist_dir / name) for name in CAMERA_PAYLOAD_FILES
               if (context.dist_dir / name).is_file()}
     camera_failures = camera_manifest_failures(manifest_text, hashes)
     camera_failures.extend(camera_path_failures(

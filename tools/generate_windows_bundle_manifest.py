@@ -9,9 +9,9 @@ import email.parser
 from pathlib import Path
 
 if __package__:
-    from .check_frozen_runtime_imports import CAMERA_ARCHIVE_MARKER, EXECUTABLES, camera_manifest_line, check, file_sha256
+    from .check_frozen_runtime_imports import ATOMIC_HELPER_PATH, CAMERA_ARCHIVE_MARKER, CAMERA_PAYLOAD_FILES, camera_manifest_line, check, file_sha256
 else:
-    from check_frozen_runtime_imports import CAMERA_ARCHIVE_MARKER, EXECUTABLES, camera_manifest_line, check, file_sha256
+    from check_frozen_runtime_imports import ATOMIC_HELPER_PATH, CAMERA_ARCHIVE_MARKER, CAMERA_PAYLOAD_FILES, camera_manifest_line, check, file_sha256
 
 FORBIDDEN_MODEL_SUFFIXES = {".onnx", ".pth", ".safetensors"}
 NATIVE_SUFFIXES = {".dll", ".pyd", ".exe", ".lib", ".so"}
@@ -22,6 +22,7 @@ DEV_ONLY_PATHS = (
     "_internal/sklearn/datasets/tests",
 )
 REQUIRED_RELEASE_FILES = (
+    ATOMIC_HELPER_PATH,
     "README.md",
     "LICENSE",
     "Logo.png",
@@ -101,7 +102,7 @@ def generate(dist_dir: Path) -> str:
     failures = check(dist_dir)
     if failures:
         raise RuntimeError("Frozen runtime exclusion check failed: " + "; ".join(failures))
-    archive_hashes = {name: file_sha256(dist_dir / name) for name in EXECUTABLES}
+    archive_hashes = {name: file_sha256(dist_dir / name) for name in CAMERA_PAYLOAD_FILES}
     now = _datetime.datetime.now(_datetime.timezone.utc).replace(microsecond=0).isoformat()
     dist_infos = sorted(dist_dir.rglob("*.dist-info"))
     packages = [read_metadata(path) for path in dist_infos]

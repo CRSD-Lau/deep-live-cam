@@ -93,6 +93,7 @@ if (-not $IsDirectML -and -not (Test-Path -LiteralPath $EffectiveCudaRuntimeTorc
     $EffectiveCudaRuntimeSitePackages = $ExistingRuntimeSitePackages
 }
 
+Invoke-Checked $PythonExe @("tools\build_obs_atomic.py")
 Invoke-Checked $PythonExe @("tools\generate_windows_logo_assets.py", "--source", "Logo.png", "--output-dir", "build\windows\assets")
 $PreviousBuildAccelerator = $env:DLC_BUILD_ACCELERATOR
 $PreviousBundleName = $env:DLC_BUNDLE_NAME

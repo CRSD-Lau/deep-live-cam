@@ -20,13 +20,14 @@ Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md). Question
 
 ## Development Setup
 
-Use Python 3.11 on Windows.
+Use Python 3.11 on Windows and Visual Studio 2022 Build Tools with the C++ workload and a Windows SDK to compile the source-development OBS helper.
 
 For the standard CUDA profile:
 
 ```powershell
 python -m venv venv
-venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-build-windows.txt
+venv\Scripts\python.exe tools\build_obs_atomic.py
 ```
 
 For AMD or Intel DirectML development:

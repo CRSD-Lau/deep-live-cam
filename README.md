@@ -179,11 +179,12 @@ Start with the [documentation index](docs/README.md).
 
 ## Build From Source
 
-Use Python 3.11 on Windows. The CUDA and DirectML profiles are intentionally isolated because their ONNX Runtime packages conflict.
+Use Python 3.11 on Windows with the Visual Studio 2022 C++ Build Tools and Windows SDK for source development. The CUDA and DirectML profiles are intentionally isolated because their ONNX Runtime packages conflict. Packaged builds already include the native OBS atomic helper and do not require a compiler.
 
 ```powershell
 py -3.11 -m venv venv
-venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-build-windows.txt
+venv\Scripts\python.exe tools\build_obs_atomic.py
 venv\Scripts\python.exe run.py --execution-provider cuda
 ```
 

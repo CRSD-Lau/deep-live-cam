@@ -15,7 +15,15 @@ def reader_with(modules):
     return Reader
 
 
+def write_atomic_helper(tmp_path):
+    helper = tmp_path / frozen.ATOMIC_HELPER_PATH
+    helper.parent.mkdir(parents=True, exist_ok=True)
+    helper.write_bytes(b"synthetic native helper")
+    return helper
+
+
 def test_embedded_vendor_rejected_even_without_external_pip_directory(tmp_path):
+    write_atomic_helper(tmp_path)
     reader = reader_with({
         "DeepLiveCamStudio.exe": ["modules.core", "pip._vendor.certifi"],
         "DeepLiveCamStudioCLI.exe": ["modules.core", "torch.jit"],
@@ -26,6 +34,7 @@ def test_embedded_vendor_rejected_even_without_external_pip_directory(tmp_path):
 
 
 def test_patched_main_certifi_is_allowed_but_external_pip_is_rejected(tmp_path):
+    write_atomic_helper(tmp_path)
     reader = reader_with({name: ["PIL", "certifi", "filelock", "setuptools"] for name in
                           ("DeepLiveCamStudio.exe", "DeepLiveCamStudioCLI.exe")})
     assert frozen.check(tmp_path, reader) == []
@@ -34,6 +43,7 @@ def test_patched_main_certifi_is_allowed_but_external_pip_is_rejected(tmp_path):
 
 
 def test_camera_native_payload_and_embedded_module_are_rejected(tmp_path):
+    write_atomic_helper(tmp_path)
     reader = reader_with({
         "DeepLiveCamStudio.exe": ["pyvirtualcam.camera"],
         "DeepLiveCamStudioCLI.exe": ["modules.core"],
@@ -62,3 +72,30 @@ def test_source_gate_detects_dependency_and_dynamic_import(tmp_path):
     failures = frozen.source_camera_failures(tmp_path)
     assert any("Forbidden pyvirtualcam dependency" in item for item in failures)
     assert any("Forbidden pyvirtualcam import" in item for item in failures)
+
+
+def test_frozen_runtime_requires_the_windows_x64_atomic_helper(tmp_path):
+    reader = reader_with({name: ["modules.core"] for name in frozen.EXECUTABLES})
+    assert frozen.check(tmp_path, reader) == [
+        f"Frozen runtime missing native OBS atomic helper: {frozen.ATOMIC_HELPER_PATH}"
+    ]
+    write_atomic_helper(tmp_path)
+    assert not frozen.check(tmp_path, reader)
+
+
+def test_corresponding_source_requires_helper_source_but_not_its_output(tmp_path):
+    import zipfile
+
+    source = tmp_path / "source.zip"
+    prefix = "DeepLiveCamStudio-test-source/"
+    with zipfile.ZipFile(source, "w") as archive:
+        for name in frozen.LOCK_PATHS:
+            archive.writestr(prefix + name, "numpy==1.26.4")
+        archive.writestr(prefix + "runtime/_obs_atomic.cp311-win_amd64.pyd", "compiled fixture")
+    failures = frozen.source_archive_camera_failures(source, "test")
+    assert any("Generated native OBS helper must not be in the source archive" in item for item in failures)
+    assert all(any(name in item for item in failures) for name in frozen.ATOMIC_SOURCE_ENTRIES)
+    with zipfile.ZipFile(source, "w") as archive:
+        for name in (*frozen.LOCK_PATHS, *frozen.ATOMIC_SOURCE_ENTRIES):
+            archive.writestr(prefix + name, "source fixture")
+    assert not frozen.source_archive_camera_failures(source, "test")

@@ -93,6 +93,16 @@ class Win32Mapping:
             raise RuntimeError("Direct OBS Virtual Camera output is supported on Windows only")
         from ctypes import wintypes
 
+        try:
+            from runtime import _obs_atomic
+        except ImportError as exc:
+            raise RuntimeError(
+                "The Windows OBS atomic bridge is missing. For source checkouts, "
+                "run python tools/build_obs_atomic.py with the Windows SDK/MSVC. "
+                "Reinstall a verified candidate if using a packaged build."
+            ) from exc
+        self._exchange_u32 = _obs_atomic.exchange_u32
+
         kernel = ctypes.WinDLL("kernel32", use_last_error=True)
         self._kernel = kernel
         kernel.CreateFileMappingW.argtypes = (
@@ -109,8 +119,6 @@ class Win32Mapping:
         kernel.UnmapViewOfFile.restype = wintypes.BOOL
         kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
         kernel.CloseHandle.restype = wintypes.BOOL
-        kernel.InterlockedExchange.argtypes = (ctypes.POINTER(ctypes.c_long), ctypes.c_long)
-        kernel.InterlockedExchange.restype = ctypes.c_long
 
         if not 0 < size <= _UINT32_MAX:
             raise ValueError("Invalid OBS queue mapping size")
@@ -143,10 +151,11 @@ class Win32Mapping:
     def publish(self, offset: int, value: int) -> None:
         if offset % 4:
             raise ValueError("OBS queue publication index is not aligned")
-        # InterlockedExchange supplies a full memory barrier: frame and
-        # timestamp writes complete before the reader sees the new index.
-        pointer = ctypes.cast(self._pointer(offset, 4), ctypes.POINTER(ctypes.c_long))
-        self._kernel.InterlockedExchange(pointer, ctypes.c_long(value))
+        # The compiled SDK intrinsic supplies a full memory barrier: frame
+        # and timestamp writes complete before the reader sees the new index.
+        # No DLL export or non-atomic fallback is assumed on Windows x64.
+        target = ctypes.c_uint32.from_address(self._pointer(offset, 4))
+        self._exchange_u32(target, value)
 
     def close(self) -> None:
         if self._address is not None:
