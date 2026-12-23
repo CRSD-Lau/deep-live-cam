@@ -2,6 +2,7 @@ import zipfile
 
 import pytest
 
+from tools import check_frozen_runtime_imports as frozen
 from tools import generate_windows_release_verification as verification
 
 
@@ -19,7 +20,19 @@ def make_release_layout(tmp_path, monkeypatch):
         write_file(dist_dir / relative_path)
 
     manifest = dist_dir / "LICENSES" / "WINDOWS_BUNDLE_MANIFEST.md"
-    write_file(manifest, "Forbidden model/checkpoint files found: 0\n")
+    for relative in frozen.LOCK_PATHS:
+        write_file(repo_root / relative, "numpy==1.26.4")
+    write_file(repo_root / "tools/check_obs_virtualcam.py", "from runtime.obs_queue import ObsVirtualCamera")
+    hashes = {}
+    for filename in frozen.CAMERA_PAYLOAD_FILES:
+        path = dist_dir / filename
+        write_file(path, "non-executable test fixture")
+        hashes[filename] = frozen.file_sha256(path)
+    write_file(manifest, "\n".join([
+        "Forbidden model/checkpoint files found: 0",
+        f"- {frozen.CAMERA_ARCHIVE_MARKER}",
+        *(frozen.camera_manifest_line(name, digest) for name, digest in hashes.items()),
+    ]))
 
     installer = output_dir / "DeepLiveCamStudio-2.1.7-x64-setup.exe"
     installer.parent.mkdir(parents=True, exist_ok=True)
@@ -29,6 +42,10 @@ def make_release_layout(tmp_path, monkeypatch):
     source_archive = output_dir / "DeepLiveCamStudio-2.1.7-source-testref.zip"
     with zipfile.ZipFile(source_archive, "w") as archive:
         archive.writestr("DeepLiveCamStudio-2.1.7-source/README.md", "source")
+        for relative in frozen.ATOMIC_SOURCE_ENTRIES:
+            archive.writestr(f"DeepLiveCamStudio-2.1.7-source/{relative}", "source fixture")
+        for relative in frozen.LOCK_PATHS:
+            archive.writestr(f"DeepLiveCamStudio-2.1.7-source/{relative}", "numpy==1.26.4")
     write_file(source_archive.with_suffix(".manifest.md"), "Archive mode: `git-ref`\n")
     write_file(source_archive.with_suffix(source_archive.suffix + ".sha256"), f"{verification.sha256(source_archive)}  {source_archive.name}\n")
 
@@ -114,6 +131,7 @@ def test_named_release_checks_are_stable_and_pass_when_ready(tmp_path, monkeypat
 
     assert [check.name for check in checks] == [
         "installer-automation",
+        "virtual-camera-exclusion",
         "working-tree-source",
         "corresponding-source",
         "release-cutover",
@@ -312,3 +330,23 @@ def test_stale_model_evidence_is_not_reported_as_current_verification(tmp_path, 
     assert "Real model download/checksum evidence passes for requested release: **NO**" in text
     assert "Release version: `2.1.6`; requested: `2.1.7`" in text
     assert any("Release version `2.1.6` does not match requested app version `2.1.7`" in blocker for blocker in blockers)
+
+
+def test_completed_manual_gates_do_not_approve_stale_camera_archive_evidence(tmp_path, monkeypatch):
+    repo_root, dist_dir, output_dir = make_release_layout(tmp_path, monkeypatch)
+    for path in ("CLEAN_VM_VERIFICATION.md", "OBS_VIRTUAL_CAMERA_VERIFICATION.md", "LEGAL_REVIEW.md"):
+        write_file(repo_root / path, "Status: PASS\nRelease: `2.1.7`\n- [x] checked\n")
+    write_file(dist_dir / "DeepLiveCamStudio.exe", "changed after scan")
+    _, publishable, blockers = verification.generate(repo_root, dist_dir, output_dir, "2.1.7")
+    assert not publishable
+    assert any("stale frozen archive SHA-256 evidence" in item for item in blockers)
+
+
+def test_publish_ready_rejects_replaced_native_atomic_helper(tmp_path, monkeypatch):
+    repo_root, dist_dir, output_dir = make_release_layout(tmp_path, monkeypatch)
+    for path in ("CLEAN_VM_VERIFICATION.md", "OBS_VIRTUAL_CAMERA_VERIFICATION.md", "LEGAL_REVIEW.md"):
+        write_file(repo_root / path, "Status: PASS\nRelease: `2.1.7`\n- [x] checked\n")
+    write_file(dist_dir / frozen.ATOMIC_HELPER_PATH, "changed after scan")
+    _, publishable, blockers = verification.generate(repo_root, dist_dir, output_dir, "2.1.7")
+    assert not publishable
+    assert any("stale native OBS atomic helper SHA-256 evidence" in item for item in blockers)

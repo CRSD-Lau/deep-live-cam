@@ -1,18 +1,21 @@
 # OBS Virtual Camera on Windows
 
 This guide covers the Windows-first live workflow for Deep-Live-Cam with OBS,
-OBS Virtual Camera, and NVIDIA CUDA.
+OBS Virtual Camera, and the CUDA/DirectML profiles. Direct output uses the Windows OBS queue writer and a small compiled atomic helper included in both packaged profiles; no pyvirtualcam package or additional driver is required in this candidate. See the [source and license provenance](../LICENSES/OBS_QUEUE_PROVENANCE.md).
 
 ## Install
 
-1. Install Python 3.11, Git, FFmpeg, Visual Studio 2022 Runtime, OBS Studio,
-   and a current NVIDIA driver.
+For source checkouts only:
+
+1. Install Python 3.11, Git, FFmpeg, Visual Studio 2022 Build Tools (Desktop development with C++ and a Windows SDK), OBS Studio,
+   and a current GPU driver. The compiler is for building the native helper from source, not for users of the packaged app.
 2. Create and activate a virtual environment:
 
 ```bash
 python -m venv venv
 venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-build-windows.txt
+python tools/build_obs_atomic.py
 pip install -U torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128
 ```
 
@@ -22,7 +25,9 @@ pip install -U torch torchvision torchaudio --index-url https://download.pytorch
 python run.py --download-models
 ```
 
-Installed Windows builds provide the same flow through:
+For DirectML source development use the separate environment in [BUILDING.md](BUILDING.md); its setup helper builds the same extension.
+
+Installed Windows builds already include the extension and provide the model-download flow through:
 
 ```bash
 DeepLiveCamStudioCLI.exe --download-models
@@ -62,7 +67,7 @@ Then:
 3. Click `Live`.
 4. In Discord, Zoom, Teams, or another app, choose the virtual camera device.
 
-The default virtual camera output is `1280x720@30`.
+The default virtual camera output is `1280x720@30`. The registered device is **OBS Virtual Camera** for both CUDA and DirectML. Output widths and heights must be even for NV12; capture resolution remains independently configurable. Existing OBS settings and installation remain unchanged.
 
 Optional settings:
 
@@ -106,30 +111,33 @@ the simplest workflow when you do not need OBS scene composition.
 
 ### Rebroadcast Through OBS
 
-OBS's built-in virtual camera is one camera instance. If Python sends frames to
+OBS's built-in virtual camera is one camera instance. If Deep-Live-Cam sends frames to
 `OBS Virtual Camera`, OBS cannot also capture that same device and rebroadcast it
 through OBS Virtual Camera.
 
-Use one of these workflows instead:
-
-- Use OBS `Window Capture` and capture the `Deep-Live-Cam Live Preview` window,
-  then click `Start Virtual Camera` in OBS.
-- Use a separate pyvirtualcam-supported virtual camera device for Python output,
-  such as Unity Capture, capture that device in OBS, then start OBS Virtual
-  Camera.
+Use OBS `Window Capture` and capture the `Deep-Live-Cam Live Preview` window,
+then click `Start Virtual Camera` in OBS. Keep direct virtual-camera output
+disabled in Deep-Live-Cam for this workflow. Direct Unity Capture and other
+device names are not supported by this candidate; no replacement device is
+installed. Preview/Render and the independent OBS capture workflow remain available.
 
 ## Troubleshooting
 
-- `pyvirtualcam` is missing: run `pip install -r requirements.txt`.
 - OBS Virtual Camera is missing: install OBS Studio, start OBS once, and confirm
   the `Start Virtual Camera` button is present.
-- The virtual camera is busy: close Discord, Zoom, browser tabs, OBS, or other
-  apps that may already be using the same camera device.
+- The virtual camera is busy: stop any existing producer (including OBS's own
+  virtual camera). Some receivers retain the shared mapping after a producer
+  stops; close the receiver and retry if needed.
 - CUDA falls back to CPU: run `python tools/check_cuda_provider.py --execution-provider cuda`
   and fix the missing CUDA/cuDNN/onnxruntime-gpu dependency it reports.
 - OBS does not show Deep-Live-Cam: use `Window Capture` on `Deep-Live-Cam Live
-  Preview`, or capture a separate virtual camera device instead of OBS's own
-  output device.
+  Preview` and let OBS start its own virtual camera.
 - Performance is below 60fps: process at `720p60` with `--camera-width 1280
   --camera-height 720 --camera-fps 60`, disable face enhancers, keep `Many
   faces` off, and confirm `CUDAExecutionProvider` is active.
+
+## Candidate verification
+
+Synthetic frame transport and lifecycle tests do not require any physical camera,
+OBS installation or models. This is not a claim that an exact release candidate
+has passed the real OBS receiver/hardware test. Verify that separately before publication.

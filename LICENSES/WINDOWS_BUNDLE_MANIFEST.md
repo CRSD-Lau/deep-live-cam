@@ -1,5 +1,7 @@
 # Windows Bundle Manifest
 
+> **Historical inventory:** This checked-in snapshot predates the OBS queue replacement. It is not evidence of the next release candidate. Regenerate from each exact Windows build before distribution.
+
 Generated: 2026-08-03T16:22:21+00:00
 Dist directory: `C:\Projects\deep-live-cam-dependency-refresh\dist\DeepLiveCamStudio`
 

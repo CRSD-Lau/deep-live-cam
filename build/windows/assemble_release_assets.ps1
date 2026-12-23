@@ -141,6 +141,8 @@ $FilesToCopy = @(
     (Join-Path $RepoRoot "COMPLIANCE.md"),
     (Join-Path $RepoRoot "THIRD_PARTY_NOTICES.md"),
     (Join-Path $RepoRoot "LICENSES\BUNDLED_BINARY_OBLIGATIONS.md"),
+    (Join-Path $RepoRoot "LICENSES\OBS_QUEUE_PROVENANCE.md"),
+    (Join-Path $RepoRoot "LICENSES\GPL-3.0.txt"),
     (Join-Path $RepoRoot "LICENSES\MODEL_LICENSE_AUDIT.md"),
     (Join-Path $RepoRoot "LICENSES\PYTHON_DEPENDENCIES.md"),
     (Join-Path $RepoRoot "LICENSES\PYTHON_DEPENDENCIES_DIRECTML.md"),

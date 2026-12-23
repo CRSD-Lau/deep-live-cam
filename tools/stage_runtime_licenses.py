@@ -22,6 +22,8 @@ def stage(source: Path, dist: Path, profile: str) -> None:
     names = {name.lower().replace("_", "-") for name, _ in packages}
     runtime = "onnxruntime-directml" if profile == "DirectML" else "onnxruntime-gpu"
     other_runtime = "onnxruntime-gpu" if profile == "DirectML" else "onnxruntime-directml"
+    if "pyvirtualcam" in names:
+        raise ValueError("Collected notices include the excluded pyvirtualcam package; regenerate for the current build")
     if runtime not in names or other_runtime in names or (profile == "DirectML" and "torch" in names):
         raise ValueError("Collected notices do not match the requested runtime profile")
     if not {"pillow", "certifi", "filelock", "setuptools"} <= names:
@@ -34,6 +36,11 @@ def stage(source: Path, dist: Path, profile: str) -> None:
         for path in source.glob("*.md"):
             if path.name not in {inactive, "WINDOWS_BUNDLE_MANIFEST.md"}:
                 shutil.copy2(path, staging / path.name)
+        for name in ("OBS_QUEUE_PROVENANCE.md", "GPL-3.0.txt"):
+            path = source / name
+            if not path.is_file():
+                raise ValueError(f"Required OBS queue notice missing: {name}")
+            shutil.copy2(path, staging / name)
         if not (staging / active).is_file():
             raise ValueError("Active runtime inventory is missing")
         (staging / inactive).write_text(

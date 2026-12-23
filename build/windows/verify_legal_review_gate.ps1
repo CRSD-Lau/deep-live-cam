@@ -63,6 +63,8 @@ $RequiredDocs = @(
     "COMPLIANCE.md",
     "THIRD_PARTY_NOTICES.md",
     "LICENSES/BUNDLED_BINARY_OBLIGATIONS.md",
+    "LICENSES/OBS_QUEUE_PROVENANCE.md",
+    "LICENSES/GPL-3.0.txt",
     "LICENSES/MODEL_LICENSE_AUDIT.md",
     "LICENSES/PYTHON_DEPENDENCIES.md",
     "LICENSES/PYTHON_DEPENDENCIES_DIRECTML.md",
@@ -102,6 +104,9 @@ if ($SourceManifest -notmatch 'No `\.onnx`, `\.pth`, `\.safetensors`') {
 }
 
 $BundleManifest = Get-Content -LiteralPath (Join-Path $RepoRoot "LICENSES/WINDOWS_BUNDLE_MANIFEST.md") -Raw
+if ($BundleManifest -notmatch "Legacy pyvirtualcam package and native backend scan: PASS") {
+    throw "Current frozen-runtime legacy virtual-camera scan is missing. Rebuild before legal review."
+}
 $PythonLicenses = @(
     Get-Content -LiteralPath (Join-Path $RepoRoot "LICENSES/PYTHON_DEPENDENCIES.md") -Raw
     Get-Content -LiteralPath (Join-Path $RepoRoot "LICENSES/PYTHON_DEPENDENCIES_DIRECTML.md") -Raw
@@ -188,7 +193,7 @@ $Lines += @(
     "- Confirm AGPL-3.0 corresponding-source handling for the exact binary release.",
     "- Confirm model downloader URLs/license notes/checksums are acceptable for the intended distribution context.",
     "- Confirm PySide6/shiboken6 LGPL/GPL/commercial-license posture.",
-    "- Confirm pyvirtualcam GPLv2 metadata and cv2_enumerate_cameras GPL-3.0 metadata are acceptable in the binary distribution.",
+    "- Confirm the exact OBS queue provenance, GPLv3 selection and AGPLv3 combination, pyvirtualcam exclusion evidence for both frozen profiles, and cv2_enumerate_cameras GPL-3.0 obligations.",
     "- Confirm Inno Setup commercial-use position for the publisher.",
     "- Confirm any UNKNOWN or unusual dependency metadata in ``LICENSES/PYTHON_DEPENDENCIES.md``.",
     "- Confirm ffmpeg remains unbundled or has separate redistribution approval.",

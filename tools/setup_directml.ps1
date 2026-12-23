@@ -52,6 +52,7 @@ Invoke-Checked $PythonExe @(
     "-m", "pip", "install", "--require-hashes",
     "-r", "requirements-locks\windows-directml-py311.lock"
 )
+Invoke-Checked $PythonExe @("tools\build_obs_atomic.py")
 Invoke-Checked $PythonExe @(
     "tools\check_cuda_provider.py",
     "--execution-provider", "directml",

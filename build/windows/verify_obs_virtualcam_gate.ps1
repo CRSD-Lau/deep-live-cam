@@ -53,7 +53,7 @@ try {
 
     $SummaryTimestamp = (Get-Date).ToUniversalTime().ToString("o")
     $SummaryWindows = "$($Os.Caption) $($Os.Version) build $($Os.BuildNumber)"
-    $SummaryCameraName = if ($CameraName) { $CameraName } else { "default pyvirtualcam device" }
+    $SummaryCameraName = if ($CameraName) { $CameraName } else { "OBS Virtual Camera" }
     $Summary = @(
         "# OBS Virtual Camera Gate Evidence",
         "",
@@ -66,7 +66,7 @@ try {
         "",
         "This script verifies the automated subset of",
         "`OBS_VIRTUAL_CAMERA_VERIFICATION.md`: OBS/virtual-camera environment",
-        "preflight and pyvirtualcam frame sending.",
+        "preflight and direct OBS queue frame sending.",
         "",
         "Manual checks still need tester confirmation before changing",
         "`OBS_VIRTUAL_CAMERA_VERIFICATION.md` to `Status: PASS`: Deep-Live-Cam",

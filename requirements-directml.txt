@@ -20,4 +20,3 @@ tensorflow==2.19.1; sys_platform == 'win32'
 opennsfw2==0.18.0
 protobuf==5.29.6
 pygrabber; sys_platform == 'win32'
-pyvirtualcam==0.15.0

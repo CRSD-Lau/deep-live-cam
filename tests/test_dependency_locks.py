@@ -39,6 +39,7 @@ def test_release_locks_are_hashed_and_keep_onnx_runtimes_isolated():
     for lock_text in (cuda, directml):
         names = requirement_names(lock_text)
         assert names
+        assert "pyvirtualcam" not in names
         assert lock_text.count("--hash=sha256:") >= len(names)
 
 
@@ -63,6 +64,7 @@ def test_dependency_sources_match_reviewed_release_versions():
     build = read("requirements-build-windows.txt")
     dev = read("requirements-dev.txt")
 
+    assert "pyvirtualcam" not in cuda and "pyvirtualcam" not in directml
     assert "onnxruntime-gpu==1.24.4" in cuda
     assert "opennsfw2==0.18.0" in cuda
     assert "opennsfw2==0.18.0" in directml
@@ -111,3 +113,16 @@ def test_workflows_pin_python_and_validate_maintained_locks():
     ):
         assert f"dependency-name: {managed_dependency}" in dependabot
     assert "dependency-name: pip" in dependabot
+
+
+def test_native_atomic_helper_is_built_after_locked_install_and_before_freeze_and_tests():
+    ci = read(".github/workflows/ci.yml")
+    build = read("build/windows/build_windows.ps1")
+    directml_setup = read("tools/setup_directml.ps1")
+    spec = read("build/windows/deep_live_cam_studio.spec")
+    assert ci.index("pip install --require-hashes") < ci.index("python tools/build_obs_atomic.py") < ci.index("python -m pytest")
+    assert build.index('"--require-hashes"') < build.index("tools\\build_obs_atomic.py") < build.index('"-m", "pyinstaller"')
+    assert directml_setup.index('"--require-hashes"') < directml_setup.index("tools\\build_obs_atomic.py") < directml_setup.index("tools\\check_cuda_provider.py")
+    assert '"runtime._obs_atomic"' in spec
+    assert "_obs_atomic.cp311-win_amd64.pyd" in spec
+    assert '[(str(obs_atomic_helper), "runtime")]' in spec

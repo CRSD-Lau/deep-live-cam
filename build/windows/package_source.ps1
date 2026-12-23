@@ -111,7 +111,8 @@ $RequiredEntries = @(
     "LICENSES/THIRD_PARTY_LICENSES/PySide6-6.11.1/METADATA",
     "LICENSES/THIRD_PARTY_LICENSES/PySide6-6.11.1/licenses/LicenseRef-Qt-Commercial.txt",
     "LICENSES/THIRD_PARTY_LICENSES/shiboken6-6.11.1/METADATA",
-    "LICENSES/THIRD_PARTY_LICENSES/pyvirtualcam-0.15.0/licenses/LICENSE",
+    "LICENSES/OBS_QUEUE_PROVENANCE.md",
+    "LICENSES/GPL-3.0.txt",
     "LICENSES/THIRD_PARTY_LICENSES/cv2_enumerate_cameras-1.1.15/LICENSE",
     "LICENSES/THIRD_PARTY_LICENSES/easydict-1.13/LICENSE",
     ".github/dependabot.yml",
@@ -138,6 +139,7 @@ $RequiredEntries = @(
     "build/windows/test_legacy_installer.iss",
     "tools/check_cuda_provider.py",
     "tools/check_obs_virtualcam.py",
+    "tools/build_obs_atomic.py",
     "tools/check_windows_release_cutover.py",
     "tools/collect_third_party_license_files.py",
     "tools/stage_runtime_licenses.py",
@@ -171,6 +173,9 @@ $RequiredEntries = @(
     "modules/model_manager.py",
     "modules/paths.py",
     "modules/ui.py",
+    "runtime/obs_queue.py",
+    "runtime/obs_atomic.c",
+    "runtime/virtual_cam.py",
     "modules/utilities.py",
     "modules/processors/frame/_onnx_enhancer.py",
     "modules/processors/frame/core.py",
@@ -183,6 +188,7 @@ $RequiredEntries = @(
     "tests/test_dependency_locks.py",
     "tests/test_stage_runtime_licenses.py",
     "tests/test_frozen_runtime_imports.py",
+    "tests/test_obs_queue.py",
     "tests/test_execution_providers.py",
     "tests/test_model_manager.py",
     "tests/test_validate_windows_release_artifacts.py",
@@ -237,7 +243,7 @@ if ($FromWorkingTree) {
         "venv",
         "__pycache__",
         "dist",
-        "runtime"
+        ".obs-atomic-build"
     )
     $ExcludedRelativePrefixes = @(
         "build/windows/installer",
@@ -255,6 +261,7 @@ if ($FromWorkingTree) {
                 -not $HasExcludedDirectory -and
                     -not $HasForbiddenDirectory -and
                     -not $HasExcludedPrefix -and
+                    ($Relative -notmatch "(?i)(^|/)_obs_atomic[^/]*\.pyd$") -and
                     ($ForbiddenSourceSuffixes -notcontains $_.Extension.ToLowerInvariant())
             }
     )
@@ -346,6 +353,14 @@ try {
     $ManifestText = Get-Content -LiteralPath $GeneratedManifest -Raw
     if ($ManifestText -notmatch "Forbidden model/checkpoint files found: 0") {
         throw "Generated Windows bundle manifest does not record a clean forbidden model/checkpoint scan."
+    }
+    if ($ManifestText -notmatch "Legacy pyvirtualcam package and native backend scan: PASS") {
+        throw "Generated Windows bundle manifest does not record a successful legacy virtual-camera archive scan."
+    }
+
+    $CompiledCameraEntries = @($EntryNames | Where-Object { $_ -match "(?i)(^|/)_obs_atomic[^/]*\.pyd$" })
+    if ($CompiledCameraEntries) {
+        throw "Corresponding-source archive contains compiled OBS atomic helper output."
     }
 
     $ForbiddenEntries = @(

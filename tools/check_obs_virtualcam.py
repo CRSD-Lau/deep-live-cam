@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test pyvirtualcam output and show likely OBS/DirectShow devices."""
+"""Test OBS Virtual Camera output and show likely OBS/DirectShow devices."""
 
 from __future__ import annotations
 
@@ -64,10 +64,10 @@ def main() -> int:
 
     try:
         import numpy as np
-        import pyvirtualcam
+        from runtime.obs_queue import ObsVirtualCamera
     except ImportError as exc:
         print(
-            "[check-virtualcam] pyvirtualcam or numpy is not installed. "
+            "[check-virtualcam] OpenCV or NumPy is not installed. "
             "Run: pip install -r requirements.txt"
         )
         print(f"[check-virtualcam] Details: {exc}")
@@ -76,11 +76,10 @@ def main() -> int:
     frame = np.zeros((args.height, args.width, 3), dtype=np.uint8)
     device = args.name or None
     try:
-        with pyvirtualcam.Camera(
+        with ObsVirtualCamera(
             width=args.width,
             height=args.height,
             fps=args.fps,
-            fmt=pyvirtualcam.PixelFormat.BGR,
             device=device,
         ) as cam:
             print(
@@ -88,20 +87,22 @@ def main() -> int:
                 f"{cam.device} ({cam.width}x{cam.height}@{cam.fps:g}, "
                 f"backend={cam.backend})"
             )
-            deadline = time.time() + args.seconds
+            deadline = time.monotonic() + args.seconds
+            next_frame = time.monotonic()
             frames = 0
-            while time.time() < deadline:
+            while time.monotonic() < deadline:
                 frame[:, :, 0] = (frames * 7) % 255
                 frame[:, :, 1] = 80
                 frame[:, :, 2] = 255 - ((frames * 5) % 255)
                 cam.send(frame)
-                cam.sleep_until_next_frame()
+                next_frame = max(next_frame + 1.0 / args.fps, time.monotonic())
+                time.sleep(max(0.0, next_frame - time.monotonic()))
                 frames += 1
             print(f"[check-virtualcam] Sent {frames} test frames.")
     except Exception as exc:
         print(
             "[check-virtualcam] Virtual camera test failed. Install OBS Studio "
-            "or another pyvirtualcam-supported camera, close apps already using "
+            "and close any producer already using "
             "that virtual camera, then try again."
         )
         print(f"[check-virtualcam] Details: {exc}")

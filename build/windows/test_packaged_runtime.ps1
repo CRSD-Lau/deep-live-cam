@@ -45,6 +45,7 @@ $RequiredFiles = @(
     "RELEASE_SOURCE_PREP.md",
     "MODEL_DOWNLOAD_VERIFICATION.md",
     "PROCESSING_VERIFICATION.md",
+    "_internal\runtime\_obs_atomic.cp311-win_amd64.pyd",
     "_internal\sklearn\.libs\vcomp140.dll",
     "docs\OBS_VIRTUAL_CAMERA.md",
     "LICENSES\BUNDLED_BINARY_OBLIGATIONS.md",
@@ -63,7 +64,8 @@ $RequiredFiles = @(
     "LICENSES\THIRD_PARTY_LICENSES\PySide6-6.11.1\METADATA",
     "LICENSES\THIRD_PARTY_LICENSES\PySide6-6.11.1\licenses\LicenseRef-Qt-Commercial.txt",
     "LICENSES\THIRD_PARTY_LICENSES\shiboken6-6.11.1\METADATA",
-    "LICENSES\THIRD_PARTY_LICENSES\pyvirtualcam-0.15.0\licenses\LICENSE",
+    "LICENSES\OBS_QUEUE_PROVENANCE.md",
+    "LICENSES\GPL-3.0.txt",
     "LICENSES\THIRD_PARTY_LICENSES\cv2_enumerate_cameras-1.1.15\LICENSE",
     "LICENSES\THIRD_PARTY_LICENSES\easydict-1.13\LICENSE",
     "LICENSES\WINDOWS_BUNDLE_MANIFEST.md"
@@ -168,6 +170,9 @@ $Manifest = Join-Path $DistDir "LICENSES\WINDOWS_BUNDLE_MANIFEST.md"
 $ManifestText = Get-Content -LiteralPath $Manifest -Raw
 if ($ManifestText -notmatch "Forbidden model/checkpoint files found: 0") {
     throw "Windows bundle manifest does not record a clean forbidden model/checkpoint scan."
+}
+if ($ManifestText -notmatch "Legacy pyvirtualcam package and native backend scan: PASS") {
+    throw "Windows bundle manifest does not record a successful legacy virtual-camera archive scan."
 }
 
 $RequiredCodecFiles = @(

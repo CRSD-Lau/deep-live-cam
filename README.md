@@ -79,7 +79,7 @@ from the two packages.
 | Windows desktop studio | A native PySide6 interface for source selection, preview, rendering, refinement, and live output. |
 | NVIDIA acceleration | A packaged CUDA installer with the reviewed runtime libraries required by ONNX Runtime GPU. |
 | AMD and Intel acceleration | A separate DirectML portable build for DirectX 12-capable Windows GPUs. |
-| OBS and virtual cameras | Process a camera feed and send it to OBS, meeting apps, or other virtual-camera consumers. |
+| OBS and virtual cameras | Process a camera feed and send it to the registered Windows OBS Virtual Camera device or capture the preview in OBS. |
 | Reviewed swap and enhancement setup | Set Up Models shows sources, licence notes, and checksums before downloading the swap and enhancement models. See Models and Privacy for dependency-managed downloads. |
 | Reproducible releases | Versioned dependency locks, SHA-256 sidecars, corresponding-source archives, and automated release checks. |
 
@@ -110,7 +110,7 @@ Close and reopen the app after installation so the new commands are available.
 | NVIDIA profile | Supported NVIDIA GPU and a current production driver |
 | DirectML profile | AMD, Intel, or NVIDIA DirectX 12-capable GPU with a current vendor driver |
 | Video files | `ffmpeg` and `ffprobe` on `PATH` |
-| Live output | Camera access and an installed virtual-camera consumer such as OBS |
+| Live output | Camera access and registered OBS Virtual Camera for direct output; OBS Window Capture is also supported. |
 | Models | Downloaded separately; Set Up Models covers swap and enhancement models (see Models and Privacy) |
 
 See [DirectML testing](docs/DIRECTML_TESTING.md) and [OBS Virtual Camera](docs/OBS_VIRTUAL_CAMERA.md) for provider-specific setup and troubleshooting.
@@ -125,7 +125,7 @@ Choose a source face and target image or video. Video previews start automatical
 
 ### Live Output
 
-Select a camera, configure the processing options, and choose **Start Live**. The processed feed can be consumed by OBS or another virtual-camera application. Stop live output before changing providers or closing the app.
+Select a camera, configure the processing options, and choose **Start Live**. The processed feed can be sent directly to the existing Windows OBS Virtual Camera device, or captured through OBS Window Capture. The candidate direct writer and its source obligations are documented in [OBS queue provenance](LICENSES/OBS_QUEUE_PROVENANCE.md). Stop live output before changing providers or closing the app.
 
 ### Command Line
 
@@ -153,6 +153,8 @@ Provider checks fail when the requested accelerator is unavailable instead of si
 - Treat faces, media files, third-party models, and logs as sensitive or untrusted input.
 - Never attach private faces, videos, credentials, or model binaries to a public GitHub issue.
 
+InsightFace pretrained weights are restricted to non-commercial research unless separately licensed, and the GPEN mirror states non-commercial academic/educational use only. Mirror license labels and download consent do not establish permission to use or redistribute a model commercially.
+
 Model sources and redistribution constraints are documented in [the model licence audit](LICENSES/MODEL_LICENSE_AUDIT.md).
 
 ## Documentation
@@ -177,11 +179,12 @@ Start with the [documentation index](docs/README.md).
 
 ## Build From Source
 
-Use Python 3.11 on Windows. The CUDA and DirectML profiles are intentionally isolated because their ONNX Runtime packages conflict.
+Use Python 3.11 on Windows with the Visual Studio 2022 C++ Build Tools and Windows SDK for source development. The CUDA and DirectML profiles are intentionally isolated because their ONNX Runtime packages conflict. Packaged builds already include the native OBS atomic helper and do not require a compiler.
 
 ```powershell
 py -3.11 -m venv venv
-venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-build-windows.txt
+venv\Scripts\python.exe tools\build_obs_atomic.py
 venv\Scripts\python.exe run.py --execution-provider cuda
 ```
 
